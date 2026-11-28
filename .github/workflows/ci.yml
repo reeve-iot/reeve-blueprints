@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      BLUEPRINT_SCHEMA: https://raw.githubusercontent.com/reeve-iot/reeve/v1.0.0/schemas/blueprints.schema.json
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - name: Check that the committed files match the generator
+        run: |
+          python3 tools/generate.py
+          git status --porcelain --untracked-files=all
+          git diff --exit-code
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - run: python3 tools/validate.py
+      - run: pip install -r .github/ci-requirements.txt
+      - name: Validate the blueprints against the Reeve schema
+        run: check-jsonschema --schemafile "$BLUEPRINT_SCHEMA" blueprints/*.json

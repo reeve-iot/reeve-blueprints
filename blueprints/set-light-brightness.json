@@ -1,0 +1,40 @@
+{
+  "id": "set-light-brightness",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Set light brightness",
+  "version": "1.0.0",
+  "description": "Set a light to a chosen brightness percentage.",
+  "tags": [
+    "lighting"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"set-brightness\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Number\"}}],\"edges\":[{\"id\":\"start->set-brightness\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"set-brightness\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.brightness\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":\"{{input.brightness}}\"}}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "inputs": [
+    {
+      "name": "light",
+      "label": "Light",
+      "required": true,
+      "selector": {
+        "type": "device",
+        "capability": "light.brightness",
+        "deviceType": "Light"
+      },
+      "description": "The dimmable light to adjust."
+    },
+    {
+      "name": "brightness",
+      "label": "Brightness (%)",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
+      },
+      "description": "Target brightness from 0 to 100."
+    }
+  ]
+}

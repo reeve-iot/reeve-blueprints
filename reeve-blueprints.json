@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "blueprints": [
+    {
+      "id": "close-cover",
+      "name": "Close a cover",
+      "version": "1.0.0",
+      "file": "blueprints/close-cover.json",
+      "checksum": "sha256:a5cc127400fd6e54fcb8e5744fa9a3ad2c7cbc7c324e4c4aa275bc4c0acad325",
+      "tags": [
+        "covers"
+      ],
+      "minPlatformVersion": "1.0.0",
+      "author": "Reeve",
+      "description": "Close a cover or blind. Pair it with a sunset trigger to close covers at dusk."
+    },
+    {
+      "id": "turn-light-on",
+      "name": "Turn a light on",
+      "version": "1.0.0",
+      "file": "blueprints/turn-light-on.json",
+      "checksum": "sha256:35e3c3d56a4057ed1cbe041e725b8e5c66e60185184359c8bdf185eb54726de1",
+      "tags": [
+        "lighting"
+      ],
+      "minPlatformVersion": "1.0.0",
+      "author": "Reeve",
+      "description": "Turn a light on. Pair it with a motion trigger for a night light."
+    },
+    {
+      "id": "set-light-brightness",
+      "name": "Set light brightness",
+      "version": "1.0.0",
+      "file": "blueprints/set-light-brightness.json",
+      "checksum": "sha256:b023c9c6fadc17ae04ef5528968623118faae75fc7d1f42f788c67084a3f9f62",
+      "tags": [
+        "lighting"
+      ],
+      "minPlatformVersion": "1.0.0",
+      "author": "Reeve",
+      "description": "Set a light to a chosen brightness percentage."
+    },
+    {
+      "id": "set-switch-power",
+      "name": "Set switch power",
+      "version": "1.0.0",
+      "file": "blueprints/set-switch-power.json",
+      "checksum": "sha256:4c60c967ab21e4ccdd597320c5499be7be25a449ca254688e3a9ba508f97ca02",
+      "tags": [
+        "general"
+      ],
+      "minPlatformVersion": "1.0.0",
+      "author": "Reeve",
+      "description": "Switch a wall switch gang on or off."
+    },
+    {
+      "id": "set-outlet-power",
+      "name": "Set outlet power",
+      "version": "1.0.0",
+      "file": "blueprints/set-outlet-power.json",
+      "checksum": "sha256:0ee0e242809870738a88a292518e730fd1c68d11d7da94811a87a75c7e8f8de4",
+      "tags": [
+        "general"
+      ],
+      "minPlatformVersion": "1.0.0",
+      "author": "Reeve",
+      "description": "Switch an outlet or smart plug socket on or off."
+    },
+    {
+      "id": "set-fan-power",
+      "name": "Set fan power",
+      "version": "1.0.0",
+      "file": "blueprints/set-fan-power.json",
+      "checksum": "sha256:948d7edd1f3cab6e4a4bce973efc037ec02ac69fad6f06dbda9813db9352e868",
+      "tags": [
+        "general"
+      ],
+      "minPlatformVersion": "1.0.0",
+      "author": "Reeve",
+      "description": "Switch a fan on or off."
+    },
+    {
+      "id": "set-thermostat-temperature",
+      "name": "Set thermostat temperature",
+      "version": "1.0.0",
+      "file": "blueprints/set-thermostat-temperature.json",
+      "checksum": "sha256:5600976e610d97d5c36978fb8cb4e5e142e4f1c79c3a32ee4516241ba300d6fb",
+      "tags": [
+        "climate"
+      ],
+      "minPlatformVersion": "1.0.0",
+      "author": "Reeve",
+      "description": "Set a thermostat to a target temperature."
+    }
+  ]
+}

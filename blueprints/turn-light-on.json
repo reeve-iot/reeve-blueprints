@@ -1,0 +1,28 @@
+{
+  "id": "turn-light-on",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Turn a light on",
+  "version": "1.0.0",
+  "description": "Turn a light on. Pair it with a motion trigger for a night light.",
+  "tags": [
+    "lighting"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"light-on\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}}],\"edges\":[{\"id\":\"start->light-on\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"light-on\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.isOn\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":true}}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "inputs": [
+    {
+      "name": "light",
+      "label": "Light",
+      "required": true,
+      "selector": {
+        "type": "device",
+        "capability": "light.isOn",
+        "deviceType": "Light"
+      },
+      "description": "The light to switch on."
+    }
+  ]
+}

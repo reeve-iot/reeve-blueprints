@@ -1,0 +1,28 @@
+{
+  "id": "close-cover",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Close a cover",
+  "version": "1.0.0",
+  "description": "Close a cover or blind. Pair it with a sunset trigger to close covers at dusk.",
+  "tags": [
+    "covers"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"close-cover\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Number\"}}],\"edges\":[{\"id\":\"start->close-cover\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"close-cover\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.cover}}\",\"key\":\"cover.position\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":0}}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "inputs": [
+    {
+      "name": "cover",
+      "label": "Cover",
+      "required": true,
+      "selector": {
+        "type": "device",
+        "capability": "cover.position",
+        "deviceType": "Cover"
+      },
+      "description": "The cover or blind to close."
+    }
+  ]
+}

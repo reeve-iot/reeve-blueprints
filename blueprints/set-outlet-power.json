@@ -1,0 +1,47 @@
+{
+  "id": "set-outlet-power",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Set outlet power",
+  "version": "1.0.0",
+  "description": "Switch an outlet or smart plug socket on or off.",
+  "tags": [
+    "general"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"set-power\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}}],\"edges\":[{\"id\":\"start->set-power\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"set-power\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.device}}\",\"key\":\"{{input.channel}}\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":\"{{input.on}}\"}}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "inputs": [
+    {
+      "name": "device",
+      "label": "Outlet",
+      "required": true,
+      "selector": {
+        "type": "device",
+        "capability": "outlet.channels",
+        "deviceType": "Outlet"
+      },
+      "description": "The outlet or smart plug to control."
+    },
+    {
+      "name": "channel",
+      "label": "Socket",
+      "required": true,
+      "selector": {
+        "type": "capability",
+        "deviceInputName": "device"
+      },
+      "description": "Which socket of the outlet to drive."
+    },
+    {
+      "name": "on",
+      "label": "Power on",
+      "required": true,
+      "selector": {
+        "type": "boolean"
+      },
+      "description": "On (true) or off (false)."
+    }
+  ]
+}

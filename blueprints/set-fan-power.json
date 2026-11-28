@@ -1,0 +1,37 @@
+{
+  "id": "set-fan-power",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Set fan power",
+  "version": "1.0.0",
+  "description": "Switch a fan on or off.",
+  "tags": [
+    "general"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"set-power\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}}],\"edges\":[{\"id\":\"start->set-power\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"set-power\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.device}}\",\"key\":\"fan.isOn\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":\"{{input.on}}\"}}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "inputs": [
+    {
+      "name": "device",
+      "label": "Fan",
+      "required": true,
+      "selector": {
+        "type": "device",
+        "capability": "fan.isOn",
+        "deviceType": "Fan"
+      },
+      "description": "The fan to control."
+    },
+    {
+      "name": "on",
+      "label": "Power on",
+      "required": true,
+      "selector": {
+        "type": "boolean"
+      },
+      "description": "On (true) or off (false)."
+    }
+  ]
+}

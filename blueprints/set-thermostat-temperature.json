@@ -1,0 +1,41 @@
+{
+  "id": "set-thermostat-temperature",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Set thermostat temperature",
+  "version": "1.0.0",
+  "description": "Set a thermostat to a target temperature.",
+  "tags": [
+    "climate"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"set-temp\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Number\"}}],\"edges\":[{\"id\":\"start->set-temp\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"set-temp\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.thermostat}}\",\"key\":\"climate.targetTemperature\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":\"{{input.target}}\"}}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "inputs": [
+    {
+      "name": "thermostat",
+      "label": "Thermostat",
+      "required": true,
+      "selector": {
+        "type": "device",
+        "capability": "climate.targetTemperature",
+        "deviceType": "Climate"
+      },
+      "description": "The thermostat to control."
+    },
+    {
+      "name": "target",
+      "label": "Target temperature",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 5,
+        "max": 30,
+        "step": 0.5,
+        "unit": "°C"
+      },
+      "description": "Target temperature in degrees Celsius."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "set-switch-power",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Set switch power",
+  "version": "1.0.0",
+  "description": "Switch a wall switch gang on or off.",
+  "tags": [
+    "general"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"set-power\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}}],\"edges\":[{\"id\":\"start->set-power\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"set-power\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.device}}\",\"key\":\"{{input.channel}}\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":\"{{input.on}}\"}}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "inputs": [
+    {
+      "name": "device",
+      "label": "Switch",
+      "required": true,
+      "selector": {
+        "type": "device",
+        "capability": "switch.channels",
+        "deviceType": "Switch"
+      },
+      "description": "The switch to control."
+    },
+    {
+      "name": "channel",
+      "label": "Gang",
+      "required": true,
+      "selector": {
+        "type": "capability",
+        "deviceInputName": "device"
+      },
+      "description": "Which gang of the switch to drive."
+    },
+    {
+      "name": "on",
+      "label": "Power on",
+      "required": true,
+      "selector": {
+        "type": "boolean"
+      },
+      "description": "On (true) or off (false)."
+    }
+  ]
+}
