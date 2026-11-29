@@ -4,6 +4,8 @@ The official blueprint catalogue for [Reeve](https://github.com/reeve-iot/reeve)
 template with typed inputs. A user picks the devices and values at install time, and Reeve turns the template
 into a regular workflow. Users install them from the blueprint marketplace in the Reeve web app.
 
+Documentation and the product overview: [reeve-iot.dev](https://reeve-iot.dev).
+
 ## Blueprints
 
 | Id | Name | What it does | Inputs |
