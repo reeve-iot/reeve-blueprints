@@ -231,9 +231,9 @@ def main() -> None:
         inputs = content.get("inputs", []) or []
         validate_inputs(bp_id, content)
         validate_graph_shape(bp_id, graph)
-        for e in graph.get("edges") or []:
-            if not isinstance(e.get("mappings"), dict):
-                fail(f"{bp_id}: edge '{e.get('id')}' mappings must be an object keyed by input port")
+        for edge in graph.get("edges") or []:
+            if not isinstance(edge.get("mappings"), dict):
+                fail(f"{bp_id}: edge '{edge.get('id')}' mappings must be an object keyed by input port")
         for n in graph.get("nodes", []):
             if n.get("blockTypeId") not in AUTHORED_BLOCKS:
                 fail(f"{bp_id}: node '{n.get('id')}' uses the block {n.get('blockTypeId')!r}; this repository authors "
