@@ -54,6 +54,11 @@ makes the install fail. CI checks the files against the Reeve 1.0.0 schema for t
 
 Open a pull request against `main`. CI must pass before it is merged.
 
+CodeRabbit reviews a pull request once, when it is opened against `main`. Later pushes are not reviewed
+automatically: comment `@coderabbitai review` to review the commits since the last review, or
+`@coderabbitai full review` to review the whole change again. Renovate's pull requests are skipped. Its settings live
+in `.coderabbit.yaml`.
+
 ## Releasing
 
 Reeve reads the catalogue from `main`, so merging to `main` publishes the change, and installations pick it up
