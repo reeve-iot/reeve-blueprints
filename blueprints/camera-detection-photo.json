@@ -1,0 +1,51 @@
+{
+  "id": "camera-detection-photo",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Photo of a camera detection",
+  "version": "1.0.0",
+  "description": "Send a notification with the photo or clip of what a camera detected. Trigger: CameraObjectDetected on the camera, with its minimum interval set. The trigger CameraMotion carries no photo.",
+  "tags": [
+    "notifications",
+    "security"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"notify\",\"blockTypeId\":\"SendCameraNotification\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{\"Title\":\"Camera detection\",\"Message\":\"expr:\\\"Detected: \\\" + (jsonPath(${trigger.objectClass}, \\\"$\\\", \\\"String?\\\") ?? \\\"unknown\\\")\",\"Level\":\"expr:{{input.important}} ? \\\"warning\\\" : \\\"info\\\"\",\"EventId\":\"expr:jsonPath(${trigger.eventId}, \\\"$\\\", \\\"String\\\")\",\"Media\":\"expr:{{input.clip}} ? \\\"clip\\\" : \\\"snapshot\\\"\"}}],\"edges\":[{\"id\":\"start->notify\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"notify\",\"mappings\":{\"Device\":{\"type\":\"literal\",\"literalValue\":\"{{input.camera}}\"}}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "mode": "Queued",
+  "maxConcurrentRuns": 1,
+  "maxQueuedRuns": 20,
+  "inputs": [
+    {
+      "name": "camera",
+      "label": "Camera",
+      "required": true,
+      "selector": {
+        "type": "device",
+        "deviceType": "Camera"
+      },
+      "description": "Bind the trigger to the same camera."
+    },
+    {
+      "name": "clip",
+      "label": "Send a clip",
+      "required": true,
+      "selector": {
+        "type": "boolean"
+      },
+      "default": false,
+      "description": "On sends the clip of the detection, off the photo."
+    },
+    {
+      "name": "important",
+      "label": "Send as a warning",
+      "required": true,
+      "selector": {
+        "type": "boolean"
+      },
+      "default": false,
+      "description": "On sends the notification with the level warning, off with the level info."
+    }
+  ]
+}

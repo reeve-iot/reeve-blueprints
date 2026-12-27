@@ -1,0 +1,75 @@
+{
+  "id": "appliance-finished",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Appliance finished",
+  "version": "1.0.0",
+  "description": "Send a notification when a washing machine, dryer or dishwasher has finished, judged by its power. Trigger: StateChange of the same power reading, operator lt, with the same value as Idle below.",
+  "tags": [
+    "notifications",
+    "energy"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"runs_again\",\"blockTypeId\":\"WaitForProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{\"Predicate\":\"expr:${value} >= {{input.idleBelow}}\",\"TimeoutSeconds\":\"expr:round({{input.minutes}} * 60)\"},\"typeArguments\":{\"T\":\"Number\"}},{\"id\":\"stayed_idle\",\"blockTypeId\":\"IfElse\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{\"Condition\":\"expr:${previous.runs_again.Outcome} == \\\"timed_out\\\"\"},\"subCanvases\":{\"Then\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"notify\",\"blockTypeId\":\"SendNotification\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{\"Title\":\"Appliance finished\",\"Message\":\"The power has been below {{input.idleBelow}} W for {{input.minutes}} min.\",\"Level\":\"expr:{{input.important}} ? \\\"warning\\\" : \\\"info\\\"\"}}],\"edges\":[{\"id\":\"start->notify\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"notify\",\"mappings\":{}}]},\"Else\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}}],\"edges\":[]}}}],\"edges\":[{\"id\":\"start->runs_again\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"runs_again\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.meter}}\",\"key\":\"{{input.power}}\"}}}},{\"id\":\"runs_again->stayed_idle\",\"sourceNodeId\":\"runs_again\",\"targetNodeId\":\"stayed_idle\",\"mappings\":{}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "inputs": [
+    {
+      "name": "meter",
+      "label": "Meter",
+      "required": true,
+      "selector": {
+        "type": "device"
+      },
+      "description": "The outlet or meter that measures the appliance."
+    },
+    {
+      "name": "power",
+      "label": "Meter: power reading",
+      "required": true,
+      "selector": {
+        "type": "capability",
+        "deviceInputName": "meter"
+      },
+      "description": "The property that holds the power in watts. Bind the trigger to the same property."
+    },
+    {
+      "name": "idleBelow",
+      "label": "Idle below",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 0.5,
+        "max": 5000,
+        "step": 0.5,
+        "unit": "W"
+      },
+      "default": 5,
+      "description": "Use the same value in the trigger."
+    },
+    {
+      "name": "minutes",
+      "label": "Idle for",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 0.5,
+        "max": 120,
+        "step": 0.5,
+        "unit": "min"
+      },
+      "default": 3,
+      "description": "Longer than the longest pause in a programme."
+    },
+    {
+      "name": "important",
+      "label": "Send as a warning",
+      "required": true,
+      "selector": {
+        "type": "boolean"
+      },
+      "default": false,
+      "description": "On sends the notification with the level warning, off with the level info."
+    }
+  ]
+}

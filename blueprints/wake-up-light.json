@@ -1,0 +1,81 @@
+{
+  "id": "wake-up-light",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Wake-up light",
+  "version": "1.0.0",
+  "description": "Brighten a light step by step, like a sunrise. Turning the light off stops the brightening. Trigger: Cron at the time the light should start, for example 30 6 * * 1-5.",
+  "tags": [
+    "lighting"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"start_level\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Number\"}},{\"id\":\"light_on\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}},{\"id\":\"ramp\",\"blockTypeId\":\"ForLoop\",\"position\":{\"x\":880,\"y\":160},\"configuration\":{\"From\":0,\"To\":\"{{input.steps}}\",\"Step\":1},\"subCanvases\":{\"Body\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"next_level\",\"blockTypeId\":\"Expression\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{\"Expression\":\"expr:round({{input.startBrightness}} + ({{input.endBrightness}} - {{input.startBrightness}}) * ((${parameter.Index} ?? 0) + 1) / {{input.steps}})\"},\"typeArguments\":{\"T\":\"Number\"}},{\"id\":\"pause\",\"blockTypeId\":\"WaitForDuration\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{\"DurationMs\":\"expr:round({{input.minutes}} * 60000 / {{input.steps}})\"}},{\"id\":\"still_on\",\"blockTypeId\":\"GetProperty\",\"position\":{\"x\":880,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}},{\"id\":\"keep_going\",\"blockTypeId\":\"IfElse\",\"position\":{\"x\":1120,\"y\":160},\"configuration\":{\"Condition\":\"expr:${previous.still_on.Value}\"},\"subCanvases\":{\"Then\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"set_level\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Number\"}}],\"edges\":[{\"id\":\"start->set_level\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"set_level\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.brightness\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":\"expr:${parameter.Level} ?? {{input.endBrightness}}\"}}}]},\"Else\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}}],\"edges\":[]}},\"passthrough\":[\"Level\"]}],\"edges\":[{\"id\":\"start->next_level\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"next_level\",\"mappings\":{}},{\"id\":\"next_level->pause\",\"sourceNodeId\":\"next_level\",\"targetNodeId\":\"pause\",\"mappings\":{}},{\"id\":\"pause->still_on\",\"sourceNodeId\":\"pause\",\"targetNodeId\":\"still_on\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.isOn\"}}}},{\"id\":\"still_on->keep_going\",\"sourceNodeId\":\"still_on\",\"targetNodeId\":\"keep_going\",\"mappings\":{}},{\"id\":\"next_level->keep_going\",\"sourceNodeId\":\"next_level\",\"targetNodeId\":\"keep_going\",\"mappings\":{\"Level\":{\"type\":\"direct\",\"sourceOutputName\":\"Result\"}}}]}}}],\"edges\":[{\"id\":\"start->start_level\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"start_level\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.brightness\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":\"{{input.startBrightness}}\"}}},{\"id\":\"start_level->light_on\",\"sourceNodeId\":\"start_level\",\"targetNodeId\":\"light_on\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.isOn\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":true}}},{\"id\":\"light_on->ramp\",\"sourceNodeId\":\"light_on\",\"targetNodeId\":\"ramp\",\"mappings\":{}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "inputs": [
+    {
+      "name": "light",
+      "label": "Light",
+      "required": true,
+      "selector": {
+        "type": "device",
+        "capability": "light.brightness",
+        "deviceType": "Light"
+      },
+      "description": "The dimmable light to brighten."
+    },
+    {
+      "name": "startBrightness",
+      "label": "Brightness at the start",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "unit": "%"
+      },
+      "default": 1
+    },
+    {
+      "name": "endBrightness",
+      "label": "Brightness at the end",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "unit": "%"
+      },
+      "default": 80
+    },
+    {
+      "name": "minutes",
+      "label": "Duration",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 0.5,
+        "max": 120,
+        "step": 0.5,
+        "unit": "min"
+      },
+      "default": 20,
+      "description": "The time from the first to the last brightness."
+    },
+    {
+      "name": "steps",
+      "label": "Steps",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 1,
+        "max": 100,
+        "step": 1
+      },
+      "default": 20,
+      "description": "How many times the brightness changes. More steps look smoother and send more commands."
+    }
+  ]
+}

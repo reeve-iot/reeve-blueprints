@@ -1,0 +1,89 @@
+{
+  "id": "humidity-fan",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Fan by humidity",
+  "version": "1.0.0",
+  "description": "Turn a fan on when the air gets humid and off once it is dry again. Trigger: StateChange of sensor.humidity on the humidity sensor, operator gt, with the same value as Humid above.",
+  "tags": [
+    "climate"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"fan_on\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}},{\"id\":\"is_dry\",\"blockTypeId\":\"WaitForProperty\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{\"Predicate\":\"expr:${value} <= {{input.humidAbove}} - {{input.margin}}\",\"TimeoutSeconds\":\"expr:round({{input.maxRun}} * 3600)\"},\"typeArguments\":{\"T\":\"Number\"}},{\"id\":\"fan_off\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":880,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}}],\"edges\":[{\"id\":\"start->fan_on\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"fan_on\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.fan}}\",\"key\":\"{{input.fanPower}}\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":true}}},{\"id\":\"fan_on->is_dry\",\"sourceNodeId\":\"fan_on\",\"targetNodeId\":\"is_dry\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.humidity}}\",\"key\":\"sensor.humidity\"}}}},{\"id\":\"is_dry->fan_off\",\"sourceNodeId\":\"is_dry\",\"targetNodeId\":\"fan_off\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.fan}}\",\"key\":\"{{input.fanPower}}\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":false}}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "inputs": [
+    {
+      "name": "humidity",
+      "label": "Humidity sensor",
+      "required": true,
+      "selector": {
+        "type": "device",
+        "capability": "sensor.humidity",
+        "deviceType": "Sensor"
+      },
+      "description": "Bind the trigger to the same sensor."
+    },
+    {
+      "name": "fan",
+      "label": "Fan",
+      "required": true,
+      "selector": {
+        "type": "device"
+      },
+      "description": "The fan, or the switch or outlet that powers it."
+    },
+    {
+      "name": "fanPower",
+      "label": "Fan: on/off control",
+      "required": true,
+      "selector": {
+        "type": "capability",
+        "deviceInputName": "fan"
+      },
+      "description": "The property that switches it on and off. On a switch or outlet, pick the gang or socket."
+    },
+    {
+      "name": "humidAbove",
+      "label": "Humid above",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "unit": "%"
+      },
+      "default": 65,
+      "description": "Use the same value in the trigger."
+    },
+    {
+      "name": "margin",
+      "label": "Margin",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 0,
+        "max": 50,
+        "step": 1,
+        "unit": "%"
+      },
+      "default": 5,
+      "description": "The fan turns off when the humidity falls this far below the value above."
+    },
+    {
+      "name": "maxRun",
+      "label": "Longest run",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 0.5,
+        "max": 24,
+        "step": 0.5,
+        "unit": "h"
+      },
+      "default": 2,
+      "description": "The fan turns off after this time even if the air is still humid."
+    }
+  ]
+}

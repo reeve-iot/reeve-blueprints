@@ -3,94 +3,267 @@
   "blueprints": [
     {
       "id": "close-cover",
-      "name": "Close a cover",
-      "version": "1.0.0",
+      "name": "Set cover position",
+      "version": "1.1.0",
       "file": "blueprints/close-cover.json",
-      "checksum": "sha256:a5cc127400fd6e54fcb8e5744fa9a3ad2c7cbc7c324e4c4aa275bc4c0acad325",
+      "checksum": "sha256:dc586bf69224042f4c20393be2e093affea7374e7539149a1b2f4e6a744dbf19",
       "tags": [
         "covers"
       ],
-      "minPlatformVersion": "1.0.0",
+      "minPlatformVersion": "1.0.1",
       "author": "Reeve",
-      "description": "Close a cover or blind. Pair it with a sunset trigger to close covers at dusk."
+      "description": "Move a cover or blind to a position; without a change it closes. Trigger: Sun (sunset to close, sunrise to open) or Cron. Install it twice to open and close."
     },
     {
       "id": "turn-light-on",
       "name": "Turn a light on",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "file": "blueprints/turn-light-on.json",
-      "checksum": "sha256:35e3c3d56a4057ed1cbe041e725b8e5c66e60185184359c8bdf185eb54726de1",
+      "checksum": "sha256:a33066a5ea0009865a50f6f08f4d6b8952c7ab3cb52c846774a37f713cfe9e73",
       "tags": [
         "lighting"
       ],
-      "minPlatformVersion": "1.0.0",
+      "minPlatformVersion": "1.0.1",
       "author": "Reeve",
-      "description": "Turn a light on. Pair it with a motion trigger for a night light."
+      "description": "Turn a light on and, if you want, off again after a set time. Trigger: any, for example StateChange of sensor.contactOpen to true on a door sensor, or Sun at sunset. For motion, use the blueprint Motion light."
+    },
+    {
+      "id": "motion-light",
+      "name": "Motion light",
+      "version": "1.0.0",
+      "file": "blueprints/motion-light.json",
+      "checksum": "sha256:667ebe6ca55ed30544bfbaf4808fc028157fc644e4e1e38802935a98a8e9f019",
+      "tags": [
+        "lighting"
+      ],
+      "minPlatformVersion": "1.0.1",
+      "author": "Reeve",
+      "description": "Turn a light on when motion is detected and off once there has been no motion for a while. Trigger: StateChange of sensor.motionDetected to true on the motion sensor."
+    },
+    {
+      "id": "motion-light-when-dark",
+      "name": "Motion light when it is dark",
+      "version": "1.0.0",
+      "file": "blueprints/motion-light-when-dark.json",
+      "checksum": "sha256:275d56803e8e1206f2504272d7ad4be8e05a335ce4930c0b95e220418c6097db",
+      "tags": [
+        "lighting"
+      ],
+      "minPlatformVersion": "1.0.1",
+      "author": "Reeve",
+      "description": "Turn a light on when motion is detected and it is dark, and off once there has been no motion for a while. A light that is already on is kept on and then turned off as well. Trigger: StateChange of sensor.motionDetected to true on the motion sensor."
+    },
+    {
+      "id": "turn-off-after",
+      "name": "Turn off after a time",
+      "version": "1.0.0",
+      "file": "blueprints/turn-off-after.json",
+      "checksum": "sha256:e03254a7a919a70a50cdb79f2dd11d1bb114aa34dfe0f776de19e3d1bd616134",
+      "tags": [
+        "general",
+        "lighting"
+      ],
+      "minPlatformVersion": "1.0.1",
+      "author": "Reeve",
+      "description": "Turn a light, fan, switch or outlet off a set time after it was turned on. Trigger: StateChange of the same on/off property to true on the same device, for example light.isOn."
+    },
+    {
+      "id": "wake-up-light",
+      "name": "Wake-up light",
+      "version": "1.0.0",
+      "file": "blueprints/wake-up-light.json",
+      "checksum": "sha256:487ea505ebb81d136808e589592f4b33ced7971b3439099990aca361c4625fa5",
+      "tags": [
+        "lighting"
+      ],
+      "minPlatformVersion": "1.0.1",
+      "author": "Reeve",
+      "description": "Brighten a light step by step, like a sunrise. Turning the light off stops the brightening. Trigger: Cron at the time the light should start, for example 30 6 * * 1-5."
+    },
+    {
+      "id": "remote-light-control",
+      "name": "Remote light control",
+      "version": "1.0.0",
+      "file": "blueprints/remote-light-control.json",
+      "checksum": "sha256:c9f144b270d4800f480ce8e973ee2e942d3b4ecae1851b0f2d07f39669cebda0",
+      "tags": [
+        "lighting"
+      ],
+      "minPlatformVersion": "1.0.1",
+      "author": "Reeve",
+      "description": "Use three buttons of a remote to toggle, brighten and dim a light. Brighter and dimmer do nothing while the light is off. Trigger: DeviceEvent of the remote with the event type button.singleClick, for any button."
+    },
+    {
+      "id": "humidity-fan",
+      "name": "Fan by humidity",
+      "version": "1.0.0",
+      "file": "blueprints/humidity-fan.json",
+      "checksum": "sha256:0a7f3cdf2a6e025c235d629e37910ee693ddf4fd694d08fbe2000052b4784a88",
+      "tags": [
+        "climate"
+      ],
+      "minPlatformVersion": "1.0.1",
+      "author": "Reeve",
+      "description": "Turn a fan on when the air gets humid and off once it is dry again. Trigger: StateChange of sensor.humidity on the humidity sensor, operator gt, with the same value as Humid above."
+    },
+    {
+      "id": "climate-off-while-open",
+      "name": "Climate off while a window is open",
+      "version": "1.0.0",
+      "file": "blueprints/climate-off-while-open.json",
+      "checksum": "sha256:92d9ead29f352fce04a9be8260356184fc951a74b91c3bc18efa5d08e99cb1ae",
+      "tags": [
+        "climate"
+      ],
+      "minPlatformVersion": "1.0.1",
+      "author": "Reeve",
+      "description": "Switch a thermostat or air conditioner off when a window stays open and restore its mode after the window has been closed for a while. Trigger: StateChange of sensor.contactOpen to true on the window sensor."
+    },
+    {
+      "id": "heating-schedule",
+      "name": "Heating: comfort and eco",
+      "version": "1.0.0",
+      "file": "blueprints/heating-schedule.json",
+      "checksum": "sha256:eb0448aa9e32c04d9f7cb3ca87aa4f18adb7c4eccda682deb04c6de14a75f52b",
+      "tags": [
+        "climate"
+      ],
+      "minPlatformVersion": "1.0.1",
+      "author": "Reeve",
+      "description": "Set a thermostat to the comfort temperature during a part of the day and to the eco temperature otherwise or while a window is open. Triggers: Cron at the start and at the end of the comfort time, and StateChange of sensor.contactOpen to true and to false on the window sensor."
+    },
+    {
+      "id": "appliance-finished",
+      "name": "Appliance finished",
+      "version": "1.0.0",
+      "file": "blueprints/appliance-finished.json",
+      "checksum": "sha256:b2020f598f49f0c95440ba3d7a045e53c7abc79e9d48e7a756003f608b276d07",
+      "tags": [
+        "notifications",
+        "energy"
+      ],
+      "minPlatformVersion": "1.0.1",
+      "author": "Reeve",
+      "description": "Send a notification when a washing machine, dryer or dishwasher has finished, judged by its power. Trigger: StateChange of the same power reading, operator lt, with the same value as Idle below."
+    },
+    {
+      "id": "left-open-alert",
+      "name": "Door or window left open",
+      "version": "1.0.0",
+      "file": "blueprints/left-open-alert.json",
+      "checksum": "sha256:8fce2075aaab8868162d0fd3cc80271c104f1f109ce04a49a3d6abe5c446a123",
+      "tags": [
+        "notifications",
+        "security"
+      ],
+      "minPlatformVersion": "1.0.1",
+      "author": "Reeve",
+      "description": "Send a notification when a door or window stays open too long. Trigger: StateChange of sensor.contactOpen to true on the sensor."
+    },
+    {
+      "id": "notify-state",
+      "name": "Notify about a state",
+      "version": "1.0.0",
+      "file": "blueprints/notify-state.json",
+      "checksum": "sha256:a0435d7c90a886d79cc2fb5cb104f41662151ab6ef9e738df3e18fd90d55bd63",
+      "tags": [
+        "notifications"
+      ],
+      "minPlatformVersion": "1.0.1",
+      "author": "Reeve",
+      "description": "Send a notification that says whether a property of a device is on or off, for example a leak, a lock's low battery or a light. Trigger: StateChange of the same property on the same device, to true, to false, or one trigger for each."
+    },
+    {
+      "id": "notify-reading",
+      "name": "Notify about a reading",
+      "version": "1.0.0",
+      "file": "blueprints/notify-reading.json",
+      "checksum": "sha256:9a1ae73b72d4b2546925e57a425292b05a38cdd071adefe5cb7eec31255f9b62",
+      "tags": [
+        "notifications"
+      ],
+      "minPlatformVersion": "1.0.1",
+      "author": "Reeve",
+      "description": "Send a notification with the current value of a reading, for example a low battery, a high CO2 level or frost. Trigger: StateChange of the same reading on the same device with a limit, for example sensor.batteryLevel, operator lt, value 20."
+    },
+    {
+      "id": "camera-detection-photo",
+      "name": "Photo of a camera detection",
+      "version": "1.0.0",
+      "file": "blueprints/camera-detection-photo.json",
+      "checksum": "sha256:07b325fd3796ba4f291de995bc927681ca69fa6ff41181ac225d1f47e0a38c87",
+      "tags": [
+        "notifications",
+        "security"
+      ],
+      "minPlatformVersion": "1.0.1",
+      "author": "Reeve",
+      "description": "Send a notification with the photo or clip of what a camera detected. Trigger: CameraObjectDetected on the camera, with its minimum interval set. The trigger CameraMotion carries no photo."
     },
     {
       "id": "set-light-brightness",
       "name": "Set light brightness",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "file": "blueprints/set-light-brightness.json",
-      "checksum": "sha256:b023c9c6fadc17ae04ef5528968623118faae75fc7d1f42f788c67084a3f9f62",
+      "checksum": "sha256:420af982f6dec95cb97e1c5b89cbdac1f746a49da6c2cdba2b590607fda5079d",
       "tags": [
         "lighting"
       ],
       "minPlatformVersion": "1.0.0",
       "author": "Reeve",
-      "description": "Set a light to a chosen brightness percentage."
+      "description": "Set a light to a chosen brightness percentage. Trigger: any, for example Cron or Sun."
     },
     {
       "id": "set-switch-power",
       "name": "Set switch power",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "file": "blueprints/set-switch-power.json",
-      "checksum": "sha256:4c60c967ab21e4ccdd597320c5499be7be25a449ca254688e3a9ba508f97ca02",
+      "checksum": "sha256:94585fa341040989d2b6248032288db06994a42920b7cc7b5a656a653e107265",
       "tags": [
         "general"
       ],
       "minPlatformVersion": "1.0.0",
       "author": "Reeve",
-      "description": "Switch a wall switch gang on or off."
+      "description": "Switch a wall switch gang on or off. Trigger: any, for example Cron or Sun."
     },
     {
       "id": "set-outlet-power",
       "name": "Set outlet power",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "file": "blueprints/set-outlet-power.json",
-      "checksum": "sha256:0ee0e242809870738a88a292518e730fd1c68d11d7da94811a87a75c7e8f8de4",
+      "checksum": "sha256:cf3aea34597f3ca27fba7567e7d6eb3b887f2251e6d1e4e207e6c9d0dfe8a32d",
       "tags": [
         "general"
       ],
       "minPlatformVersion": "1.0.0",
       "author": "Reeve",
-      "description": "Switch an outlet or smart plug socket on or off."
+      "description": "Switch an outlet or smart plug socket on or off. Trigger: any, for example Cron or Sun."
     },
     {
       "id": "set-fan-power",
       "name": "Set fan power",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "file": "blueprints/set-fan-power.json",
-      "checksum": "sha256:948d7edd1f3cab6e4a4bce973efc037ec02ac69fad6f06dbda9813db9352e868",
+      "checksum": "sha256:7ca29a8d6f7a85eba65150d856718f489a9278a1be440a6e22161cf7afd53c03",
       "tags": [
         "general"
       ],
       "minPlatformVersion": "1.0.0",
       "author": "Reeve",
-      "description": "Switch a fan on or off."
+      "description": "Switch a fan on or off. Trigger: any, for example Cron or StateChange of a sensor."
     },
     {
       "id": "set-thermostat-temperature",
       "name": "Set thermostat temperature",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "file": "blueprints/set-thermostat-temperature.json",
-      "checksum": "sha256:5600976e610d97d5c36978fb8cb4e5e142e4f1c79c3a32ee4516241ba300d6fb",
+      "checksum": "sha256:2f4cf92a6d41163c771325f675c13bbc0ea26139b683d9a3eddf2e2e7b658dc8",
       "tags": [
         "climate"
       ],
       "minPlatformVersion": "1.0.0",
       "author": "Reeve",
-      "description": "Set a thermostat to a target temperature."
+      "description": "Set a thermostat to a target temperature. Trigger: any, for example Cron."
     }
   ]
 }

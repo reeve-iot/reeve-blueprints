@@ -1,0 +1,81 @@
+{
+  "id": "heating-schedule",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Heating: comfort and eco",
+  "version": "1.0.0",
+  "description": "Set a thermostat to the comfort temperature during a part of the day and to the eco temperature otherwise or while a window is open. Triggers: Cron at the start and at the end of the comfort time, and StateChange of sensor.contactOpen to true and to false on the window sensor.",
+  "tags": [
+    "climate"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"comfort_time\",\"blockTypeId\":\"JsonToText\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Map<String,String>\"}},{\"id\":\"time_now\",\"blockTypeId\":\"Expression\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{\"Expression\":\"expr:(${now.localhour} < 10 ? \\\"0\\\" : \\\"\\\") + ${now.localhour} + \\\":\\\" + (${now.localminute} < 10 ? \\\"0\\\" : \\\"\\\") + ${now.localminute}\"},\"typeArguments\":{\"T\":\"String\"}},{\"id\":\"window_open\",\"blockTypeId\":\"GetProperty\",\"position\":{\"x\":880,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}},{\"id\":\"is_comfort\",\"blockTypeId\":\"Expression\",\"position\":{\"x\":1120,\"y\":160},\"configuration\":{\"Expression\":\"expr:!${previous.window_open.Value} && ${previous.time_now.Result} >= jsonPath(parseJson(${previous.comfort_time.Text}), \\\"$.start\\\", \\\"String\\\") && ${previous.time_now.Result} < jsonPath(parseJson(${previous.comfort_time.Text}), \\\"$.end\\\", \\\"String\\\")\"},\"typeArguments\":{\"T\":\"Boolean\"}},{\"id\":\"set_temperature\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":1360,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Number\"}}],\"edges\":[{\"id\":\"start->comfort_time\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"comfort_time\",\"mappings\":{\"Value\":{\"type\":\"literal\",\"literalValue\":\"{{input.comfortTime}}\"}}},{\"id\":\"comfort_time->time_now\",\"sourceNodeId\":\"comfort_time\",\"targetNodeId\":\"time_now\",\"mappings\":{}},{\"id\":\"time_now->window_open\",\"sourceNodeId\":\"time_now\",\"targetNodeId\":\"window_open\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.window}}\",\"key\":\"sensor.contactOpen\"}}}},{\"id\":\"window_open->is_comfort\",\"sourceNodeId\":\"window_open\",\"targetNodeId\":\"is_comfort\",\"mappings\":{}},{\"id\":\"is_comfort->set_temperature\",\"sourceNodeId\":\"is_comfort\",\"targetNodeId\":\"set_temperature\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.thermostat}}\",\"key\":\"climate.targetTemperature\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":\"expr:${previous.is_comfort.Result} ? {{input.comfort}} : {{input.eco}}\"}}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "mode": "Queued",
+  "maxConcurrentRuns": 1,
+  "maxQueuedRuns": 20,
+  "inputs": [
+    {
+      "name": "thermostat",
+      "label": "Thermostat",
+      "required": true,
+      "selector": {
+        "type": "device",
+        "capability": "climate.targetTemperature",
+        "deviceType": "Climate"
+      },
+      "description": "The thermostat to control."
+    },
+    {
+      "name": "window",
+      "label": "Window sensor",
+      "required": true,
+      "selector": {
+        "type": "device",
+        "capability": "sensor.contactOpen",
+        "deviceType": "Sensor"
+      },
+      "description": "Bind the two state triggers to the same sensor."
+    },
+    {
+      "name": "comfortTime",
+      "label": "Comfort time",
+      "required": true,
+      "selector": {
+        "type": "time_range"
+      },
+      "default": {
+        "start": "06:00",
+        "end": "22:00"
+      },
+      "description": "In the time zone of the home, within one day. Use the same times in the Cron triggers."
+    },
+    {
+      "name": "comfort",
+      "label": "Comfort temperature",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 5,
+        "max": 30,
+        "step": 0.5,
+        "unit": "°C"
+      },
+      "default": 21
+    },
+    {
+      "name": "eco",
+      "label": "Eco temperature",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 5,
+        "max": 30,
+        "step": 0.5,
+        "unit": "°C"
+      },
+      "default": 17
+    }
+  ]
+}

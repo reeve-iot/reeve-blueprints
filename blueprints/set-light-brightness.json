@@ -3,8 +3,8 @@
   "schemaVersion": "1.0",
   "exportedAtUtc": "2026-06-01T00:00:00+00:00",
   "name": "Set light brightness",
-  "version": "1.0.0",
-  "description": "Set a light to a chosen brightness percentage.",
+  "version": "1.0.1",
+  "description": "Set a light to a chosen brightness percentage. Trigger: any, for example Cron or Sun.",
   "tags": [
     "lighting"
   ],

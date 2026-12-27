@@ -1,0 +1,98 @@
+{
+  "id": "remote-light-control",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Remote light control",
+  "version": "1.0.0",
+  "description": "Use three buttons of a remote to toggle, brighten and dim a light. Brighter and dimmer do nothing while the light is off. Trigger: DeviceEvent of the remote with the event type button.singleClick, for any button.",
+  "tags": [
+    "lighting"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"button\",\"blockTypeId\":\"Expression\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{\"Expression\":\"expr:(jsonPath(${trigger.buttonIndex}, \\\"$\\\", \\\"Number?\\\") ?? -1) + 1\"},\"typeArguments\":{\"T\":\"Number\"}},{\"id\":\"light_now\",\"blockTypeId\":\"GetProperty\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}},{\"id\":\"is_toggle\",\"blockTypeId\":\"IfElse\",\"position\":{\"x\":880,\"y\":160},\"configuration\":{\"Condition\":\"expr:${previous.button.Result} == {{input.toggleButton}}\"},\"subCanvases\":{\"Then\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"toggle\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}}],\"edges\":[{\"id\":\"start->toggle\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"toggle\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.isOn\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":\"expr:!(${parameter.IsOn} ?? false)\"}}}]},\"Else\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}}],\"edges\":[]}},\"passthrough\":[\"IsOn\"]},{\"id\":\"is_brighter\",\"blockTypeId\":\"IfElse\",\"position\":{\"x\":1120,\"y\":160},\"configuration\":{\"Condition\":\"expr:${previous.button.Result} == {{input.brighterButton}} && ${previous.light_now.Value}\"},\"subCanvases\":{\"Then\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"level_up\",\"blockTypeId\":\"GetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Number\"}},{\"id\":\"set_up\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Number\"}}],\"edges\":[{\"id\":\"start->level_up\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"level_up\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.brightness\"}}}},{\"id\":\"level_up->set_up\",\"sourceNodeId\":\"level_up\",\"targetNodeId\":\"set_up\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.brightness\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":\"expr:min(100, ${previous.level_up.Value} + {{input.step}})\"}}}]},\"Else\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}}],\"edges\":[]}}},{\"id\":\"is_dimmer\",\"blockTypeId\":\"IfElse\",\"position\":{\"x\":1360,\"y\":160},\"configuration\":{\"Condition\":\"expr:${previous.button.Result} == {{input.dimmerButton}} && ${previous.light_now.Value}\"},\"subCanvases\":{\"Then\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"level_down\",\"blockTypeId\":\"GetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Number\"}},{\"id\":\"set_down\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Number\"}}],\"edges\":[{\"id\":\"start->level_down\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"level_down\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.brightness\"}}}},{\"id\":\"level_down->set_down\",\"sourceNodeId\":\"level_down\",\"targetNodeId\":\"set_down\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.brightness\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":\"expr:max({{input.minBrightness}}, ${previous.level_down.Value} - {{input.step}})\"}}}]},\"Else\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}}],\"edges\":[]}}}],\"edges\":[{\"id\":\"start->button\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"button\",\"mappings\":{}},{\"id\":\"button->light_now\",\"sourceNodeId\":\"button\",\"targetNodeId\":\"light_now\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.isOn\"}}}},{\"id\":\"light_now->is_toggle\",\"sourceNodeId\":\"light_now\",\"targetNodeId\":\"is_toggle\",\"mappings\":{\"IsOn\":{\"type\":\"direct\",\"sourceOutputName\":\"Value\"}}},{\"id\":\"is_toggle->is_brighter\",\"sourceNodeId\":\"is_toggle\",\"targetNodeId\":\"is_brighter\",\"mappings\":{}},{\"id\":\"is_brighter->is_dimmer\",\"sourceNodeId\":\"is_brighter\",\"targetNodeId\":\"is_dimmer\",\"mappings\":{}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "mode": "Queued",
+  "maxConcurrentRuns": 1,
+  "maxQueuedRuns": 20,
+  "inputs": [
+    {
+      "name": "light",
+      "label": "Light",
+      "required": true,
+      "selector": {
+        "type": "device",
+        "capability": "light.brightness",
+        "deviceType": "Light"
+      },
+      "description": "The dimmable light to control."
+    },
+    {
+      "name": "toggleButton",
+      "label": "Button for on and off",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 1,
+        "max": 100,
+        "step": 1
+      },
+      "default": 1,
+      "description": "The number Reeve shows when the button is pressed; the first is 1."
+    },
+    {
+      "name": "brighterButton",
+      "label": "Button for brighter",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 1,
+        "max": 100,
+        "step": 1
+      },
+      "default": 2,
+      "description": "The number Reeve shows when the button is pressed; the first is 1."
+    },
+    {
+      "name": "dimmerButton",
+      "label": "Button for dimmer",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 1,
+        "max": 100,
+        "step": 1
+      },
+      "default": 3,
+      "description": "The number Reeve shows when the button is pressed; the first is 1."
+    },
+    {
+      "name": "step",
+      "label": "Brightness step",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "unit": "%"
+      },
+      "default": 20,
+      "description": "How much one press changes the brightness."
+    },
+    {
+      "name": "minBrightness",
+      "label": "Lowest brightness",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "unit": "%"
+      },
+      "default": 5,
+      "description": "The dimmer button never goes below this value."
+    }
+  ]
+}

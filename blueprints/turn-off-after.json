@@ -1,0 +1,52 @@
+{
+  "id": "turn-off-after",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Turn off after a time",
+  "version": "1.0.0",
+  "description": "Turn a light, fan, switch or outlet off a set time after it was turned on. Trigger: StateChange of the same on/off property to true on the same device, for example light.isOn.",
+  "tags": [
+    "general",
+    "lighting"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"on_time\",\"blockTypeId\":\"WaitForDuration\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{\"DurationMs\":\"expr:round({{input.minutes}} * 60000)\"}},{\"id\":\"device_off\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}}],\"edges\":[{\"id\":\"start->on_time\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"on_time\",\"mappings\":{}},{\"id\":\"on_time->device_off\",\"sourceNodeId\":\"on_time\",\"targetNodeId\":\"device_off\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.device}}\",\"key\":\"{{input.devicePower}}\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":false}}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "mode": "Restart",
+  "inputs": [
+    {
+      "name": "device",
+      "label": "Device",
+      "required": true,
+      "selector": {
+        "type": "device"
+      },
+      "description": "The device to turn off."
+    },
+    {
+      "name": "devicePower",
+      "label": "Device: on/off control",
+      "required": true,
+      "selector": {
+        "type": "capability",
+        "deviceInputName": "device"
+      },
+      "description": "The property that switches it on and off. On a switch or outlet, pick the gang or socket."
+    },
+    {
+      "name": "minutes",
+      "label": "Turn off after",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 0.5,
+        "max": 1440,
+        "step": 0.5,
+        "unit": "min"
+      },
+      "default": 30,
+      "description": "Counted from the moment the device was turned on. Turning it on again starts the time anew."
+    }
+  ]
+}

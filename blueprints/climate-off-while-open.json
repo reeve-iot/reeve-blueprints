@@ -1,0 +1,81 @@
+{
+  "id": "climate-off-while-open",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Climate off while a window is open",
+  "version": "1.0.0",
+  "description": "Switch a thermostat or air conditioner off when a window stays open and restore its mode after the window has been closed for a while. Trigger: StateChange of sensor.contactOpen to true on the window sensor.",
+  "tags": [
+    "climate"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"closed_early\",\"blockTypeId\":\"WaitForProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{\"Predicate\":\"expr:!${value}\",\"TimeoutSeconds\":\"expr:round({{input.openDelay}} * 60)\"},\"typeArguments\":{\"T\":\"Boolean\"}},{\"id\":\"stayed_open\",\"blockTypeId\":\"IfElse\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{\"Condition\":\"expr:${previous.closed_early.Outcome} == \\\"timed_out\\\"\"},\"subCanvases\":{\"Then\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"mode_before\",\"blockTypeId\":\"GetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"String\"}},{\"id\":\"was_running\",\"blockTypeId\":\"IfElse\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{\"Condition\":\"expr:${previous.mode_before.Value} != \\\"system_off\\\"\"},\"subCanvases\":{\"Then\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"climate_off\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"String\"}},{\"id\":\"until_closed\",\"blockTypeId\":\"WhileLoop\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{},\"subCanvases\":{\"Body\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"closed\",\"blockTypeId\":\"WaitForProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{\"Predicate\":\"expr:!${value}\",\"TimeoutSeconds\":\"expr:round({{input.maxOpen}} * 3600)\"},\"typeArguments\":{\"T\":\"Boolean\"}},{\"id\":\"reopened\",\"blockTypeId\":\"WaitForProperty\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{\"Predicate\":\"expr:${value}\",\"TimeoutSeconds\":\"expr:round({{input.closeDelay}} * 60)\"},\"typeArguments\":{\"T\":\"Boolean\"}},{\"id\":\"is_reopened\",\"blockTypeId\":\"Expression\",\"position\":{\"x\":880,\"y\":160},\"configuration\":{\"Expression\":\"expr:${previous.closed.Outcome} == \\\"satisfied\\\" && ${previous.reopened.Outcome} == \\\"satisfied\\\"\"},\"typeArguments\":{\"T\":\"Boolean\"}},{\"id\":\"again\",\"blockTypeId\":\"WorkflowOutput\",\"position\":{\"x\":1120,\"y\":160},\"configuration\":{}}],\"edges\":[{\"id\":\"start->closed\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"closed\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.window}}\",\"key\":\"sensor.contactOpen\"}}}},{\"id\":\"closed->reopened\",\"sourceNodeId\":\"closed\",\"targetNodeId\":\"reopened\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.window}}\",\"key\":\"sensor.contactOpen\"}}}},{\"id\":\"reopened->is_reopened\",\"sourceNodeId\":\"reopened\",\"targetNodeId\":\"is_reopened\",\"mappings\":{}},{\"id\":\"is_reopened->again\",\"sourceNodeId\":\"is_reopened\",\"targetNodeId\":\"again\",\"mappings\":{\"Continue\":{\"type\":\"direct\",\"sourceOutputName\":\"Result\"}}}]}}},{\"id\":\"window_now\",\"blockTypeId\":\"GetProperty\",\"position\":{\"x\":880,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}},{\"id\":\"mode_now\",\"blockTypeId\":\"GetProperty\",\"position\":{\"x\":1120,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"String\"}},{\"id\":\"restore\",\"blockTypeId\":\"IfElse\",\"position\":{\"x\":1360,\"y\":160},\"configuration\":{\"Condition\":\"expr:!${previous.window_now.Value} && ${previous.mode_now.Value} == \\\"system_off\\\"\"},\"subCanvases\":{\"Then\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"mode_back\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"String\"}}],\"edges\":[{\"id\":\"start->mode_back\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"mode_back\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.climate}}\",\"key\":\"climate.mode\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":\"expr:${parameter.Mode} ?? \\\"system_off\\\"\"}}}]},\"Else\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}}],\"edges\":[]}},\"passthrough\":[\"Mode\"]}],\"edges\":[{\"id\":\"start->climate_off\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"climate_off\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.climate}}\",\"key\":\"climate.mode\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":\"system_off\"}}},{\"id\":\"climate_off->until_closed\",\"sourceNodeId\":\"climate_off\",\"targetNodeId\":\"until_closed\",\"mappings\":{}},{\"id\":\"until_closed->window_now\",\"sourceNodeId\":\"until_closed\",\"targetNodeId\":\"window_now\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.window}}\",\"key\":\"sensor.contactOpen\"}}}},{\"id\":\"window_now->mode_now\",\"sourceNodeId\":\"window_now\",\"targetNodeId\":\"mode_now\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.climate}}\",\"key\":\"climate.mode\"}}}},{\"id\":\"mode_now->restore\",\"sourceNodeId\":\"mode_now\",\"targetNodeId\":\"restore\",\"mappings\":{}},{\"id\":\"start->restore\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"restore\",\"mappings\":{\"Mode\":{\"type\":\"direct\",\"sourceOutputName\":\"Mode\"}}}]},\"Else\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}}],\"edges\":[]}},\"passthrough\":[\"Mode\"]}],\"edges\":[{\"id\":\"start->mode_before\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"mode_before\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.climate}}\",\"key\":\"climate.mode\"}}}},{\"id\":\"mode_before->was_running\",\"sourceNodeId\":\"mode_before\",\"targetNodeId\":\"was_running\",\"mappings\":{\"Mode\":{\"type\":\"direct\",\"sourceOutputName\":\"Value\"}}}]},\"Else\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}}],\"edges\":[]}}}],\"edges\":[{\"id\":\"start->closed_early\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"closed_early\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.window}}\",\"key\":\"sensor.contactOpen\"}}}},{\"id\":\"closed_early->stayed_open\",\"sourceNodeId\":\"closed_early\",\"targetNodeId\":\"stayed_open\",\"mappings\":{}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "inputs": [
+    {
+      "name": "window",
+      "label": "Window or door sensor",
+      "required": true,
+      "selector": {
+        "type": "device",
+        "capability": "sensor.contactOpen",
+        "deviceType": "Sensor"
+      },
+      "description": "Bind the trigger to the same sensor."
+    },
+    {
+      "name": "climate",
+      "label": "Thermostat or air conditioner",
+      "required": true,
+      "selector": {
+        "type": "device",
+        "capability": "climate.mode",
+        "deviceType": "Climate"
+      },
+      "description": "The device to switch off."
+    },
+    {
+      "name": "openDelay",
+      "label": "Open for",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 0.5,
+        "max": 60,
+        "step": 0.5,
+        "unit": "min"
+      },
+      "default": 1,
+      "description": "A window that is closed again within this time changes nothing."
+    },
+    {
+      "name": "closeDelay",
+      "label": "Closed for",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 0.5,
+        "max": 60,
+        "step": 0.5,
+        "unit": "min"
+      },
+      "default": 1,
+      "description": "How long the window has to stay closed before the previous mode returns."
+    },
+    {
+      "name": "maxOpen",
+      "label": "Longest wait for the window",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 1,
+        "max": 168,
+        "step": 1,
+        "unit": "h"
+      },
+      "default": 24,
+      "description": "If the window stays open longer than this, the device stays off."
+    }
+  ]
+}

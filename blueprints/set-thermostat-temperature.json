@@ -3,8 +3,8 @@
   "schemaVersion": "1.0",
   "exportedAtUtc": "2026-06-01T00:00:00+00:00",
   "name": "Set thermostat temperature",
-  "version": "1.0.0",
-  "description": "Set a thermostat to a target temperature.",
+  "version": "1.0.1",
+  "description": "Set a thermostat to a target temperature. Trigger: any, for example Cron.",
   "tags": [
     "climate"
   ],
