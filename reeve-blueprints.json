@@ -98,7 +98,7 @@
       "name": "Dial light control",
       "version": "1.0.0",
       "file": "blueprints/dial-light-control.json",
-      "checksum": "sha256:b9af272640d53e606d716f8e51ed6dac834f17519c86c2afad9351462f4b6257",
+      "checksum": "sha256:29a2ffc3dbaaa9133fd0cfcee56ec5fedd8642adff085c596405fde0b3838249",
       "tags": [
         "lighting"
       ],

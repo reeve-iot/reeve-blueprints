@@ -477,7 +477,7 @@ BLUEPRINTS = [
                 description="Turning down never goes below this value."),
             inp("defaultBrightness", "Default brightness", number(1, 100, 1, "%"), default=50,
                 description="Set by three clicks."),
-            inp("defaultWhite", "Default white temperature", number(1500, 10000, 100, "K"), default=2700,
+            inp("defaultWhite", "Default white temperature", number(1500, 10000, 1, "K"), default=2700,
                 description="Set by three clicks, and where turning the white temperature starts while the light "
                             "shows a colour. Choose a value the light supports."),
         ],

@@ -144,7 +144,7 @@
         "type": "number",
         "min": 1500,
         "max": 10000,
-        "step": 100,
+        "step": 1,
         "unit": "K"
       },
       "default": 2700,
