@@ -4,7 +4,7 @@ All notable changes to the blueprint catalogue are documented here. The format f
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each blueprint carries its own `version` in
 `reeve-blueprints.json`; a tag marks a version of the whole catalogue.
 
-## Unreleased
+## 1.1.0 - 2026-12-27
 
 Blueprints whose inputs have default values need Reeve 1.0.1 or later.
 
