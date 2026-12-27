@@ -33,11 +33,15 @@ writes both.
 1. Edit the `BLUEPRINTS` list in `tools/generate.py`. A new blueprint is a new entry with its id, name,
    version, description, tags, typed `inputs` and workflow graph. Follow the rules in
    [docs/authoring.md](docs/authoring.md).
-2. If the blueprint sets a capability key that `tools/capability_kinds.py` does not list yet, add it to
-   `KEY_TERMS` with the type the key holds in Reeve.
+2. If the blueprint uses a capability key that `tools/capability_kinds.py` does not list yet, add it to
+   `KEY_TERMS` with the type the key holds in Reeve, and an enum key's tokens to `ENUM_TOKENS`.
 3. Bump the blueprint's `version` (see below).
 4. Run `python3 tools/generate.py` and `python3 tools/validate.py`.
-5. Commit the generator change together with the regenerated files.
+5. Add the blueprint to the tables in `README.md`, with its trigger.
+6. Install it on a Reeve with the
+   [Virtual Devices](https://github.com/reeve-iot/reeve-plugin-virtual-devices) plugin and run it. The checks here do
+   not compile the workflow, and a workflow that compiles can still do the wrong thing.
+7. Commit the generator change together with the regenerated files.
 
 ## Versions
 
@@ -45,9 +49,14 @@ Each blueprint has its own `version`. Reeve offers an update to everyone who ins
 the version in the manifest differs from the installed one, so change it whenever the blueprint's content
 changes.
 
+An update renders the new version with the values the user chose at install. A new input needs a default that keeps the
+old behaviour: a new required input without one stops the update until the user fills it in. An update does not change
+the workflow's run mode, so a new `mode` reaches new installations only.
+
 Every Reeve installation reads the same `main` branch, and Reeve shows `minPlatformVersion` in the blueprint's
-details without enforcing it. A blueprint here therefore has to work on Reeve 1.0.0. An input selector that an
-older Reeve does not know makes that Reeve reject the whole catalogue at its next sync, and an unknown block
+details without enforcing it. A blueprint without defaults has to work on Reeve 1.0.0, and one with defaults on Reeve
+1.0.1, the first version that fills them in. The generator sets `minPlatformVersion` by this rule. An input selector
+that an older Reeve does not know makes that Reeve reject the whole catalogue at its next sync, and an unknown block
 makes the install fail. CI checks the files against the Reeve 1.0.0 schema for that reason.
 
 ## Pull requests

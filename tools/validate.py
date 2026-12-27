@@ -7,7 +7,7 @@ import pathlib
 import re
 import sys
 
-from capability_kinds import BOOLEAN, KEY_TERMS, NUMBER, PROPERTY_ARGUMENTS
+from capability_kinds import ALWAYS_REPORTED, BOOLEAN, ENUM_TOKENS, KEY_TERMS, NUMBER, PROPERTY_ARGUMENTS, STRING
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST_PATH = ROOT / "reeve-blueprints.json"
@@ -16,7 +16,11 @@ NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 SELECTOR_TYPES = {"device", "capability", "room", "number", "time_range", "boolean"}
 WORKFLOW_INPUT_BLOCK = "WorkflowInput"
 PROPERTY_BLOCKS = ("SetProperty", "GetProperty", "WaitForProperty")
-AUTHORED_BLOCKS = (WORKFLOW_INPUT_BLOCK,) + PROPERTY_BLOCKS
+SUB_CANVASES = {"IfElse": {"Then", "Else"}, "ForLoop": {"Body"}, "WhileLoop": {"Body"}}
+AUTHORED_BLOCKS = (WORKFLOW_INPUT_BLOCK, "WorkflowOutput", "Expression", "JsonToText", "WaitForDuration",
+                   "SendNotification", "SendCameraNotification") + PROPERTY_BLOCKS + tuple(SUB_CANVASES)
+FIRST_VERSION_WITH_DEFAULTS = (1, 0, 1)
+RUN_MODES = ("Single", "Restart", "Queued", "Parallel")
 
 
 def fail(msg: str) -> None:
@@ -38,8 +42,6 @@ def validate_inputs(bp_id: str, content: dict) -> None:
         seen.add(name)
         if "visibleIf" in i:
             fail(f"{bp_id}: input '{name}' uses reserved 'visibleIf'")
-        if "default" in i:
-            fail(f"{bp_id}: input '{name}' sets a default, which the Reeve 1.0.0 marketplace install dialog does not submit")
         sel = i.get("selector")
         if not isinstance(sel, dict) or sel.get("type") not in SELECTOR_TYPES:
             fail(f"{bp_id}: input '{name}' has an unknown selector type")
@@ -52,8 +54,46 @@ def validate_inputs(bp_id: str, content: dict) -> None:
             if cap is not None and (not isinstance(cap, str) or "." not in cap):
                 fail(f"{bp_id}: input '{name}' device selector.capability '{cap}' must be a dotted canonical "
                      f"key such as light.isOn")
+        if sel.get("type") == "number":
+            validate_number_range(bp_id, name, sel)
+        if "default" in i:
+            validate_default(bp_id, name, i["default"], sel)
 
 
+def is_number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def validate_number_range(bp_id: str, name: str, sel: dict) -> None:
+    low, high = sel.get("min"), sel.get("max")
+    if not is_number(low) or not is_number(high) or low >= high:
+        fail(f"{bp_id}: number input '{name}' needs a min below its max")
+
+
+def validate_default(bp_id: str, name: str, default: object, sel: dict) -> None:
+    kind = sel["type"]
+    if kind == "number":
+        step = sel.get("step")
+        fits = is_number(default) and sel["min"] <= default <= sel["max"]
+        if fits and step:
+            steps = (default - sel["min"]) / step
+            fits = abs(steps - round(steps)) < 1e-9
+    elif kind == "boolean":
+        fits = isinstance(default, bool)
+    elif kind == "time_range":
+        fits = (isinstance(default, dict) and set(default) == {"start", "end"}
+                and all(isinstance(t, str) and TIME_RE.match(t) for t in default.values())
+                and default["start"] <= default["end"])
+    else:
+        fail(f"{bp_id}: input '{name}' sets a default, but a '{kind}' input names something only the home has")
+    if not fits:
+        fail(f"{bp_id}: input '{name}' default {default!r} does not fit its '{kind}' selector")
+
+
+TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+EMBEDDED_PLACEHOLDER_RE = re.compile(r"\{\{input\.([A-Za-z_][A-Za-z0-9_]*)\}\}")
+PREVIOUS_RE = re.compile(r"\$\{previous\.([^.}]*)\.")
+READABLE_ID_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 PLACEHOLDER_RE = re.compile(r"^\{\{input\.([A-Za-z_][A-Za-z0-9_]*)\}\}$")
 
 
@@ -147,12 +187,12 @@ def validate_property_node(bp_id: str, node: dict, edges: list, inputs: list) ->
         if selector.get("deviceInputName") != device_ref:
             fail(f"{bp_id}: node '{node_id}' Target.key is picked on device input '{selector.get('deviceInputName')}' "
                  f"but Target.deviceId is '{device_ref}'")
-        if term != BOOLEAN:
-            fail(f"{bp_id}: node '{node_id}' takes its key from a capability input, which offers on/off keys; "
-                 f"their T is {BOOLEAN}, not {term}")
-        if not isinstance(device_capability, str) or not CHANNELS_CAPABILITY_RE.match(device_capability):
-            fail(f"{bp_id}: node '{node_id}' takes its key from a gang input, so device input '{device_ref}' must filter "
-                 f"on '<root>.channels', not {device_capability!r}")
+        if term not in (BOOLEAN, NUMBER):
+            fail(f"{bp_id}: node '{node_id}' takes its key from a capability input, so typeArguments.T must be "
+                 f"{BOOLEAN} or {NUMBER}, not {term}")
+        if device_capability is not None and not (term == BOOLEAN and CHANNELS_CAPABILITY_RE.match(device_capability)):
+            fail(f"{bp_id}: node '{node_id}' takes its key from a capability input, so device input '{device_ref}' "
+                 f"must filter on no capability, or on '<root>.channels' for a gang, not {device_capability!r}")
     elif CHANNEL_MEMBER_RE.search(key):
         fail(f"{bp_id}: node '{node_id}' Target.key '{key}' hardcodes a channel index; the gang base is not stable "
              f"across integrations, so take it as a 'capability' input and reference it as '{{{{input.<name>}}}}'")
@@ -161,7 +201,7 @@ def validate_property_node(bp_id: str, node: dict, edges: list, inputs: list) ->
              f"(add it there with the type the key holds in Reeve)")
     elif KEY_TERMS[key] != term:
         fail(f"{bp_id}: node '{node_id}' Target.key '{key}' holds {KEY_TERMS[key]}, but typeArguments.T is {term}")
-    elif device_capability != key:
+    elif device_capability != key and key not in ALWAYS_REPORTED.get(by_name[device_ref]["selector"].get("deviceType"), ()):
         fail(f"{bp_id}: node '{node_id}' Target.key '{key}' differs from device input '{device_ref}' capability "
              f"filter {device_capability!r}; the picker would offer devices that lack the key")
 
@@ -171,6 +211,8 @@ def validate_property_node(bp_id: str, node: dict, edges: list, inputs: list) ->
             fail(f"{bp_id}: SetProperty node '{node_id}' needs a literal Value mapping")
         v = value.get("literalValue")
         value_input = lone_input(v)
+        if is_expression(v):
+            return
         if value_input is not None:
             expected = {BOOLEAN: "boolean", NUMBER: "number"}.get(term)
             selector_type = (by_name.get(value_input) or {}).get("selector", {}).get("type")
@@ -181,8 +223,109 @@ def validate_property_node(bp_id: str, node: dict, edges: list, inputs: list) ->
             fail(f"{bp_id}: SetProperty node '{node_id}' Value {v!r} must be a JSON boolean for T={term}")
         elif term == NUMBER and (isinstance(v, bool) or not isinstance(v, (int, float))):
             fail(f"{bp_id}: SetProperty node '{node_id}' Value {v!r} must be a JSON number for T={term}")
+        elif term == STRING and v in ENUM_TOKENS.get(key, ()):
+            return
         elif term not in (BOOLEAN, NUMBER):
-            fail(f"{bp_id}: SetProperty node '{node_id}' has a literal Value for T={term}, which this repository does not author")
+            fail(f"{bp_id}: SetProperty node '{node_id}' has the Value {v!r}, which is not a token of '{key}' listed in "
+                 f"tools/capability_kinds.py")
+
+
+def is_expression(value: object) -> bool:
+    return isinstance(value, str) and value.startswith("expr:")
+
+
+def strings_in(value: object):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from strings_in(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from strings_in(item)
+
+
+def validate_placeholders(bp_id: str, graph: dict, inputs: list) -> None:
+    kinds = {i["name"]: i["selector"]["type"] for i in inputs}
+    used: set[str] = set()
+    for text in strings_in(graph):
+        names = EMBEDDED_PLACEHOLDER_RE.findall(text)
+        if text.count("{{") != len(names):
+            fail(f"{bp_id}: {text!r} holds a malformed placeholder; write {{{{input.<name>}}}}")
+        used.update(names)
+        for name in names:
+            if name not in kinds:
+                fail(f"{bp_id}: placeholder '{{{{input.{name}}}}}' names no input")
+            if lone_input(text) is None and kinds[name] not in ("number", "boolean", "capability"):
+                fail(f"{bp_id}: {text!r} embeds the '{kinds[name]}' input '{name}' in a longer text; only number, boolean "
+                     f"and capability inputs read as plain text")
+    unused = [name for name in kinds if name not in used]
+    if unused:
+        fail(f"{bp_id}: input(s) {', '.join(unused)} are never used in the workflow")
+
+
+def validate_wait(bp_id: str, node: dict) -> None:
+    field = "DurationMs" if node["blockTypeId"] == "WaitForDuration" else "TimeoutSeconds"
+    bound = (node.get("configuration") or {}).get(field)
+    if not isinstance(bound, str) or not EMBEDDED_PLACEHOLDER_RE.search(bound):
+        fail(f"{bp_id}: {node['blockTypeId']} node '{node['id']}' must take {field} from an input")
+
+
+def validate_output_node(bp_id: str, node: dict, edges: list) -> None:
+    mappings = [m for e in edges if e.get("targetNodeId") == node["id"] for m in e["mappings"].values()]
+    if node.get("configuration") or not mappings or any(m.get("type") != "direct" for m in mappings):
+        fail(f"{bp_id}: WorkflowOutput node '{node['id']}' must take its values from the outputs of other nodes; Reeve "
+             f"ignores its configuration and does not evaluate an expression in its mappings")
+
+
+def validate_canvas(bp_id: str, canvas: dict, inputs: list) -> None:
+    validate_graph_shape(bp_id, canvas)
+    edges = canvas.get("edges") or []
+    for edge in edges:
+        if not isinstance(edge.get("mappings"), dict):
+            fail(f"{bp_id}: edge '{edge.get('id')}' mappings must be an object keyed by input port")
+    ids = {n.get("id") for n in canvas["nodes"]}
+    for n in canvas["nodes"]:
+        block, node_id = n.get("blockTypeId"), n.get("id")
+        if block not in AUTHORED_BLOCKS:
+            fail(f"{bp_id}: node '{node_id}' uses the block {block!r}; this repository authors "
+                 f"only {', '.join(AUTHORED_BLOCKS)}")
+        for text in strings_in([n.get("configuration"), [e["mappings"] for e in edges if e.get("targetNodeId") == node_id]]):
+            for source in PREVIOUS_RE.findall(text):
+                if source not in ids or not READABLE_ID_RE.match(source):
+                    fail(f"{bp_id}: node '{node_id}' reads ${{previous.{source}}}, which is not a node of the same canvas "
+                         f"with an id of letters, digits and underscores")
+        if block == "WorkflowOutput":
+            validate_output_node(bp_id, n, edges)
+        if block in PROPERTY_BLOCKS:
+            validate_property_node(bp_id, n, edges, inputs)
+        if block in ("WaitForDuration", "WaitForProperty"):
+            validate_wait(bp_id, n)
+        sub_canvases = n.get("subCanvases") or {}
+        if set(sub_canvases) != SUB_CANVASES.get(block, set()):
+            fail(f"{bp_id}: node '{node_id}' ({block}) holds the sub-canvases {sorted(sub_canvases)}, "
+                 f"not {sorted(SUB_CANVASES.get(block, set()))}")
+        for sub_canvas in sub_canvases.values():
+            validate_canvas(bp_id, sub_canvas, inputs)
+
+
+def validate_platform(bp_id: str, entry: dict, content: dict) -> None:
+    declared = entry.get("minPlatformVersion")
+    if not isinstance(declared, str) or not re.match(r"^\d+\.\d+\.\d+$", declared):
+        fail(f"{bp_id}: minPlatformVersion {declared!r} must be a version such as 1.0.1")
+    version = tuple(int(part) for part in declared.split("."))
+    if version < FIRST_VERSION_WITH_DEFAULTS and any("default" in i for i in content.get("inputs") or []):
+        fail(f"{bp_id}: an input sets a default, which Reeve fills in from 1.0.1 on, but minPlatformVersion is {declared}")
+
+
+def validate_description(bp_id: str, content: dict) -> None:
+    if not re.search(r"\bTriggers?: \S", content.get("description") or ""):
+        fail(f"{bp_id}: the description must name the trigger to pair the blueprint with, as 'Trigger: ...'")
+
+
+def validate_run_mode(bp_id: str, content: dict) -> None:
+    if content.get("mode", "Single") not in RUN_MODES:
+        fail(f"{bp_id}: mode {content['mode']!r} must be one of {', '.join(RUN_MODES)}")
 
 
 def main() -> None:
@@ -230,16 +373,11 @@ def main() -> None:
         graph = json.loads(defn)
         inputs = content.get("inputs", []) or []
         validate_inputs(bp_id, content)
-        validate_graph_shape(bp_id, graph)
-        for edge in graph.get("edges") or []:
-            if not isinstance(edge.get("mappings"), dict):
-                fail(f"{bp_id}: edge '{edge.get('id')}' mappings must be an object keyed by input port")
-        for n in graph.get("nodes", []):
-            if n.get("blockTypeId") not in AUTHORED_BLOCKS:
-                fail(f"{bp_id}: node '{n.get('id')}' uses the block {n.get('blockTypeId')!r}; this repository authors "
-                     f"only {', '.join(AUTHORED_BLOCKS)}")
-            if n.get("blockTypeId") in PROPERTY_BLOCKS:
-                validate_property_node(bp_id, n, graph.get("edges") or [], inputs)
+        validate_canvas(bp_id, graph, inputs)
+        validate_placeholders(bp_id, graph, inputs)
+        validate_platform(bp_id, e, content)
+        validate_description(bp_id, content)
+        validate_run_mode(bp_id, content)
 
     print(f"OK: {len(entries)} blueprint(s) validated")
 

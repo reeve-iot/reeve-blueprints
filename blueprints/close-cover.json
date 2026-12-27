@@ -2,14 +2,14 @@
   "id": "close-cover",
   "schemaVersion": "1.0",
   "exportedAtUtc": "2026-06-01T00:00:00+00:00",
-  "name": "Close a cover",
-  "version": "1.0.0",
-  "description": "Close a cover or blind. Pair it with a sunset trigger to close covers at dusk.",
+  "name": "Set cover position",
+  "version": "1.1.0",
+  "description": "Move a cover or blind to a position; without a change it closes. Trigger: Sun (sunset to close, sunrise to open) or Cron. Install it twice to open and close.",
   "tags": [
     "covers"
   ],
   "author": "Reeve",
-  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"close-cover\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Number\"}}],\"edges\":[{\"id\":\"start->close-cover\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"close-cover\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.cover}}\",\"key\":\"cover.position\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":0}}}]}",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"set_position\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Number\"}}],\"edges\":[{\"id\":\"start->set_position\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"set_position\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.cover}}\",\"key\":\"cover.position\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":\"{{input.position}}\"}}}]}",
   "inputParametersJson": null,
   "outputParametersJson": null,
   "inputs": [
@@ -22,7 +22,21 @@
         "capability": "cover.position",
         "deviceType": "Cover"
       },
-      "description": "The cover or blind to close."
+      "description": "The cover or blind to move."
+    },
+    {
+      "name": "position",
+      "label": "Position",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "%"
+      },
+      "default": 0,
+      "description": "0 is closed, 100 is fully open."
     }
   ]
 }

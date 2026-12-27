@@ -3,15 +3,16 @@
   "schemaVersion": "1.0",
   "exportedAtUtc": "2026-06-01T00:00:00+00:00",
   "name": "Turn a light on",
-  "version": "1.0.0",
-  "description": "Turn a light on. Pair it with a motion trigger for a night light.",
+  "version": "1.1.0",
+  "description": "Turn a light on and, if you want, off again after a set time. Trigger: any, for example StateChange of sensor.contactOpen to true on a door sensor, or Sun at sunset. For motion, use the blueprint Motion light.",
   "tags": [
     "lighting"
   ],
   "author": "Reeve",
-  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"light-on\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}}],\"edges\":[{\"id\":\"start->light-on\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"light-on\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.isOn\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":true}}}]}",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"light_on\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}},{\"id\":\"is_timed\",\"blockTypeId\":\"IfElse\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{\"Condition\":\"expr:{{input.minutes}} > 0\"},\"subCanvases\":{\"Then\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"on_time\",\"blockTypeId\":\"WaitForDuration\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{\"DurationMs\":\"expr:round({{input.minutes}} * 60000)\"}},{\"id\":\"light_off\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}}],\"edges\":[{\"id\":\"start->on_time\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"on_time\",\"mappings\":{}},{\"id\":\"on_time->light_off\",\"sourceNodeId\":\"on_time\",\"targetNodeId\":\"light_off\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.isOn\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":false}}}]},\"Else\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}}],\"edges\":[]}}}],\"edges\":[{\"id\":\"start->light_on\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"light_on\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.isOn\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":true}}},{\"id\":\"light_on->is_timed\",\"sourceNodeId\":\"light_on\",\"targetNodeId\":\"is_timed\",\"mappings\":{}}]}",
   "inputParametersJson": null,
   "outputParametersJson": null,
+  "mode": "Restart",
   "inputs": [
     {
       "name": "light",
@@ -23,6 +24,20 @@
         "deviceType": "Light"
       },
       "description": "The light to switch on."
+    },
+    {
+      "name": "minutes",
+      "label": "Turn off again after",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 0,
+        "max": 1440,
+        "step": 0.5,
+        "unit": "min"
+      },
+      "default": 0,
+      "description": "0 leaves the light on."
     }
   ]
 }

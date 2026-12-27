@@ -1,0 +1,49 @@
+{
+  "id": "notify-reading",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Notify about a reading",
+  "version": "1.0.0",
+  "description": "Send a notification with the current value of a reading, for example a low battery, a high CO2 level or frost. Trigger: StateChange of the same reading on the same device with a limit, for example sensor.batteryLevel, operator lt, value 20.",
+  "tags": [
+    "notifications"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"reading\",\"blockTypeId\":\"GetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Number\"}},{\"id\":\"notify\",\"blockTypeId\":\"SendNotification\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{\"Title\":\"Device reading\",\"Message\":\"expr:\\\"{{input.reading}} is now \\\" + round(${previous.reading.Value} * 10) / 10\",\"Level\":\"expr:{{input.important}} ? \\\"warning\\\" : \\\"info\\\"\"}}],\"edges\":[{\"id\":\"start->reading\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"reading\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.device}}\",\"key\":\"{{input.reading}}\"}}}},{\"id\":\"reading->notify\",\"sourceNodeId\":\"reading\",\"targetNodeId\":\"notify\",\"mappings\":{}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "mode": "Queued",
+  "maxConcurrentRuns": 1,
+  "maxQueuedRuns": 20,
+  "inputs": [
+    {
+      "name": "device",
+      "label": "Device",
+      "required": true,
+      "selector": {
+        "type": "device"
+      },
+      "description": "Bind the trigger to the same device."
+    },
+    {
+      "name": "reading",
+      "label": "Reading",
+      "required": true,
+      "selector": {
+        "type": "capability",
+        "deviceInputName": "device"
+      },
+      "description": "Bind the trigger to the same reading."
+    },
+    {
+      "name": "important",
+      "label": "Send as a warning",
+      "required": true,
+      "selector": {
+        "type": "boolean"
+      },
+      "default": false,
+      "description": "On sends the notification with the level warning, off with the level info."
+    }
+  ]
+}

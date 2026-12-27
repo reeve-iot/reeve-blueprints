@@ -1,0 +1,53 @@
+{
+  "id": "left-open-alert",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Door or window left open",
+  "version": "1.0.0",
+  "description": "Send a notification when a door or window stays open too long. Trigger: StateChange of sensor.contactOpen to true on the sensor.",
+  "tags": [
+    "notifications",
+    "security"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"closed\",\"blockTypeId\":\"WaitForProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{\"Predicate\":\"expr:!${value}\",\"TimeoutSeconds\":\"expr:round({{input.minutes}} * 60)\"},\"typeArguments\":{\"T\":\"Boolean\"}},{\"id\":\"stayed_open\",\"blockTypeId\":\"IfElse\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{\"Condition\":\"expr:${previous.closed.Outcome} == \\\"timed_out\\\"\"},\"subCanvases\":{\"Then\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"notify\",\"blockTypeId\":\"SendNotification\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{\"Title\":\"Left open\",\"Message\":\"A door or window has been open for {{input.minutes}} min.\",\"Level\":\"expr:{{input.important}} ? \\\"warning\\\" : \\\"info\\\"\"}}],\"edges\":[{\"id\":\"start->notify\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"notify\",\"mappings\":{}}]},\"Else\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}}],\"edges\":[]}}}],\"edges\":[{\"id\":\"start->closed\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"closed\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.contact}}\",\"key\":\"sensor.contactOpen\"}}}},{\"id\":\"closed->stayed_open\",\"sourceNodeId\":\"closed\",\"targetNodeId\":\"stayed_open\",\"mappings\":{}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "inputs": [
+    {
+      "name": "contact",
+      "label": "Door or window sensor",
+      "required": true,
+      "selector": {
+        "type": "device",
+        "capability": "sensor.contactOpen",
+        "deviceType": "Sensor"
+      },
+      "description": "Bind the trigger to the same sensor."
+    },
+    {
+      "name": "minutes",
+      "label": "Open for",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 0.5,
+        "max": 1440,
+        "step": 0.5,
+        "unit": "min"
+      },
+      "default": 10,
+      "description": "Closing the door or window within this time sends nothing."
+    },
+    {
+      "name": "important",
+      "label": "Send as a warning",
+      "required": true,
+      "selector": {
+        "type": "boolean"
+      },
+      "default": false,
+      "description": "On sends the notification with the level warning, off with the level info."
+    }
+  ]
+}

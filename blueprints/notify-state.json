@@ -1,0 +1,49 @@
+{
+  "id": "notify-state",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Notify about a state",
+  "version": "1.0.0",
+  "description": "Send a notification that says whether a property of a device is on or off, for example a leak, a lock's low battery or a light. Trigger: StateChange of the same property on the same device, to true, to false, or one trigger for each.",
+  "tags": [
+    "notifications"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"state\",\"blockTypeId\":\"GetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}},{\"id\":\"notify\",\"blockTypeId\":\"SendNotification\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{\"Title\":\"Device state\",\"Message\":\"expr:\\\"{{input.property}} is now \\\" + (${previous.state.Value} ? \\\"on\\\" : \\\"off\\\")\",\"Level\":\"expr:{{input.important}} ? \\\"warning\\\" : \\\"info\\\"\"}}],\"edges\":[{\"id\":\"start->state\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"state\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.device}}\",\"key\":\"{{input.property}}\"}}}},{\"id\":\"state->notify\",\"sourceNodeId\":\"state\",\"targetNodeId\":\"notify\",\"mappings\":{}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "mode": "Queued",
+  "maxConcurrentRuns": 1,
+  "maxQueuedRuns": 20,
+  "inputs": [
+    {
+      "name": "device",
+      "label": "Device",
+      "required": true,
+      "selector": {
+        "type": "device"
+      },
+      "description": "Bind the trigger to the same device."
+    },
+    {
+      "name": "property",
+      "label": "On/off property",
+      "required": true,
+      "selector": {
+        "type": "capability",
+        "deviceInputName": "device"
+      },
+      "description": "Bind the trigger to the same property."
+    },
+    {
+      "name": "important",
+      "label": "Send as a warning",
+      "required": true,
+      "selector": {
+        "type": "boolean"
+      },
+      "default": false,
+      "description": "On sends the notification with the level warning, off with the level info."
+    }
+  ]
+}

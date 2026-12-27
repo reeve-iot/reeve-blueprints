@@ -3,8 +3,8 @@
   "schemaVersion": "1.0",
   "exportedAtUtc": "2026-06-01T00:00:00+00:00",
   "name": "Set fan power",
-  "version": "1.0.0",
-  "description": "Switch a fan on or off.",
+  "version": "1.0.1",
+  "description": "Switch a fan on or off. Trigger: any, for example Cron or StateChange of a sensor.",
   "tags": [
     "general"
   ],

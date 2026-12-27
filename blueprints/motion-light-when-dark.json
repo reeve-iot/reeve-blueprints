@@ -1,0 +1,101 @@
+{
+  "id": "motion-light-when-dark",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Motion light when it is dark",
+  "version": "1.0.0",
+  "description": "Turn a light on when motion is detected and it is dark, and off once there has been no motion for a while. A light that is already on is kept on and then turned off as well. Trigger: StateChange of sensor.motionDetected to true on the motion sensor.",
+  "tags": [
+    "lighting"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"light_now\",\"blockTypeId\":\"GetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}},{\"id\":\"level_now\",\"blockTypeId\":\"GetProperty\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Number\"}},{\"id\":\"is_needed\",\"blockTypeId\":\"IfElse\",\"position\":{\"x\":880,\"y\":160},\"configuration\":{\"Condition\":\"expr:${previous.light_now.Value} || ${previous.level_now.Value} < {{input.darkBelow}}\"},\"subCanvases\":{\"Then\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"light_on\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}},{\"id\":\"motion_stopped\",\"blockTypeId\":\"WaitForProperty\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{\"Predicate\":\"expr:!${value}\",\"TimeoutSeconds\":\"expr:round({{input.maxOn}} * 3600)\"},\"typeArguments\":{\"T\":\"Boolean\"}},{\"id\":\"off_delay\",\"blockTypeId\":\"WaitForDuration\",\"position\":{\"x\":880,\"y\":160},\"configuration\":{\"DurationMs\":\"expr:round({{input.offDelay}} * 60000)\"}},{\"id\":\"light_off\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":1120,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}}],\"edges\":[{\"id\":\"start->light_on\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"light_on\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"{{input.lightPower}}\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":true}}},{\"id\":\"light_on->motion_stopped\",\"sourceNodeId\":\"light_on\",\"targetNodeId\":\"motion_stopped\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.motion}}\",\"key\":\"sensor.motionDetected\"}}}},{\"id\":\"motion_stopped->off_delay\",\"sourceNodeId\":\"motion_stopped\",\"targetNodeId\":\"off_delay\",\"mappings\":{}},{\"id\":\"off_delay->light_off\",\"sourceNodeId\":\"off_delay\",\"targetNodeId\":\"light_off\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"{{input.lightPower}}\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":false}}}]},\"Else\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}}],\"edges\":[]}}}],\"edges\":[{\"id\":\"start->light_now\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"light_now\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"{{input.lightPower}}\"}}}},{\"id\":\"light_now->level_now\",\"sourceNodeId\":\"light_now\",\"targetNodeId\":\"level_now\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.lightLevel}}\",\"key\":\"sensor.illuminance\"}}}},{\"id\":\"level_now->is_needed\",\"sourceNodeId\":\"level_now\",\"targetNodeId\":\"is_needed\",\"mappings\":{}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "mode": "Restart",
+  "inputs": [
+    {
+      "name": "motion",
+      "label": "Motion sensor",
+      "required": true,
+      "selector": {
+        "type": "device",
+        "capability": "sensor.motionDetected",
+        "deviceType": "Sensor"
+      },
+      "description": "The sensor that sees the motion. Bind the trigger to the same sensor."
+    },
+    {
+      "name": "light",
+      "label": "Light",
+      "required": true,
+      "selector": {
+        "type": "device"
+      },
+      "description": "The lamp to switch, or the wall switch or outlet that powers it."
+    },
+    {
+      "name": "lightPower",
+      "label": "Light: on/off control",
+      "required": true,
+      "selector": {
+        "type": "capability",
+        "deviceInputName": "light"
+      },
+      "description": "The property that switches it on and off. On a switch or outlet, pick the gang or socket."
+    },
+    {
+      "name": "offDelay",
+      "label": "Keep on after the last motion",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 0.5,
+        "max": 240,
+        "step": 0.5,
+        "unit": "min"
+      },
+      "default": 2,
+      "description": "How long the light stays on after the sensor stops seeing motion."
+    },
+    {
+      "name": "maxOn",
+      "label": "Longest wait for the motion to stop",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 0.5,
+        "max": 24,
+        "step": 0.5,
+        "unit": "h"
+      },
+      "default": 4,
+      "description": "After this time and the delay the light goes off even if the sensor never reports that the motion stopped."
+    },
+    {
+      "name": "lightLevel",
+      "label": "Light level sensor",
+      "required": true,
+      "selector": {
+        "type": "device",
+        "capability": "sensor.illuminance",
+        "deviceType": "Sensor"
+      },
+      "description": "Often the motion sensor itself."
+    },
+    {
+      "name": "darkBelow",
+      "label": "Dark below",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 0,
+        "max": 10000,
+        "step": 1,
+        "unit": "lx"
+      },
+      "default": 50,
+      "description": "The light turns on only while the light level is below this value."
+    }
+  ]
+}
