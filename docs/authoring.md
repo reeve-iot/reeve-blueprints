@@ -78,8 +78,8 @@ by the input port name. The generator's `canvas()` chains its steps in order.
 
 The blocks used are `WorkflowInput`, `WorkflowOutput`, `SetProperty`, `GetProperty`, `WaitForProperty`,
 `WaitForDuration`, `IfElse`, `ForLoop`, `WhileLoop`, `Expression`, `JsonToText`, `SendNotification` and
-`SendCameraNotification`, and from Reeve 1.7.3 `AdjustProperty` and `AdjustHue`. There are no `CSharpScript` nodes, so
-installing a blueprint never needs a scripting permission.
+`SendCameraNotification`. There are no `CSharpScript` nodes, so installing a blueprint never needs a scripting
+permission.
 
 - **Expressions.** A string that starts with `expr:` is an
   [expression](https://github.com/reeve-iot/reeve/blob/main/docs/reference/expressions.md). It reads the output of an
@@ -96,13 +96,6 @@ installing a blueprint never needs a scripting permission.
   example.
 - **Run mode.** A run that sleeps in `WaitForDuration` holds the workflow's place, and one parked in `WaitForProperty`
   does not. Use `Restart` when a new trigger should start the time anew, and `Queued` when every trigger counts.
-
-### Newer blocks and trigger fields
-
-A blueprint that uses a block or a trigger field that Reeve 1.0.0 does not have sets `min_platform` in its generator
-entry to the version that brought it. `tools/validate.py` knows these: `AdjustProperty`, `AdjustHue` and
-`${trigger.steps}` came with Reeve 1.7.3. Older installations show the blueprint, and its install fails there. Merge it
-only after that release.
 
 ### The trigger
 
@@ -126,21 +119,6 @@ A blueprint controls a device with a `SetProperty` node:
   the keys every device of a type has, which need no filter of their own.
 
 `GetProperty` and `WaitForProperty` take the same `Target` and `T`.
-
-A device input filters on one key. A light input that filters on `light.colorTemperature` may also set
-`light.brightness`; `IMPLIED_BY_FILTER` in `tools/capability_kinds.py` lists such pairs. Reeve checks every literal
-`Target` of a workflow against its device and disables an automation whose device lacks the key, also when the node
-never runs, so a blueprint cannot treat such a property as optional.
-
-### Adjusting a property
-
-These blocks need Reeve 1.7.3 and take their values from edge mappings.
-
-- `AdjustProperty` adds `Delta` to a number property. It has a literal `Target` as above, no `typeArguments`, and the
-  optional `Minimum`, `Maximum` and `InitialValue`.
-- `AdjustHue` turns a light's colour by `Delta` degrees. `Light` is a lone placeholder of a `device` input with
-  `deviceType` `Light`, and `Saturation` is optional. A light without colour fails the node, so it may set
-  `"errorPolicy": {"policy": "Skip"}`. No other node sets an error policy.
 
 ### Letting the user pick the property
 
@@ -191,10 +169,6 @@ The blueprint sets a key whose type the repository does not know. Add the key to
 
 The graph uses a block outside the list above. Express the blueprint with the listed blocks, or extend the
 validator together with the generator.
-
-### `uses ..., which needs minPlatformVersion ...`
-
-The graph uses a block or a trigger field of a newer Reeve. Set `min_platform` in the generator entry.
 
 ### `an input sets a default, ... but minPlatformVersion is ...`
 

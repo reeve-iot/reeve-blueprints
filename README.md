@@ -21,7 +21,6 @@ an automation on the new workflow with the trigger from the last column.
 | `turn-off-after` | Turns a light, fan, switch or outlet off a time after it was turned on | Device, On/off control, Turn off after | `StateChange`: the same on/off property becomes `true` |
 | `wake-up-light` | Brightens a light step by step | Light, Brightness at the start, Brightness at the end, Duration, Steps | `Cron`: when the light should start |
 | `remote-light-control` | Toggles, brightens and dims a light with three buttons | Light, Button for on and off, Button for brighter, Button for dimmer, Brightness step, Lowest brightness | `DeviceEvent`: the remote, `button.singleClick`, any button |
-| `dial-light-control` | Changes brightness, white temperature and colour with a three-position wheel; two clicks switch, three set the default | Light, Wheel positions for brightness, white temperature and colour, Brightness, white temperature and colour per step, Lowest brightness, Default brightness, Default white temperature | `DeviceEvent`: the remote, no event type, no button |
 | `set-light-brightness` | Sets a light to a brightness percentage | Light, Brightness | Any |
 
 ### Climate and covers
@@ -62,9 +61,9 @@ an automation on the new workflow with the trigger from the last column.
 - Notifications go to the user who installed the blueprint.
 - No blueprint contains a script, so none needs a scripting permission. All of them use Reeve's canonical device types
   and capability keys and work with devices of every integration.
-- `dial-light-control` needs Reeve 1.7.3 or later, and its install fails on older versions. The other blueprints whose
-  inputs have default values need Reeve 1.0.1 or later, the rest 1.0.0. Reeve shows the version in the blueprint's
-  details and does not enforce it. Reeve 1.0.0 does not fill in the defaults, and the workflow then does not compile.
+- The blueprints whose inputs have default values need Reeve 1.0.1 or later, the others 1.0.0. Reeve shows the version
+  in the blueprint's details and does not enforce it. Reeve 1.0.0 does not fill in the defaults, and the workflow then
+  does not compile.
 
 ## How Reeve uses this repository
 
