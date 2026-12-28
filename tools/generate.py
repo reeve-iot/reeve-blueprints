@@ -16,6 +16,7 @@ EXPORTED_AT = "2026-06-01T00:00:00+00:00"
 AUTHOR = "Reeve"
 MIN_PLATFORM = "1.0.0"
 MIN_PLATFORM_WITH_DEFAULTS = "1.0.1"
+MIN_PLATFORM_WITH_ADJUST_BLOCKS = "1.7.3"
 
 START_NODE_ID = "start"
 
@@ -79,6 +80,18 @@ def target(device_input: str, key: str) -> dict:
 def set_property(node_id: str, term: str, device_input: str, key: str, value) -> Step:
     return Step(node(node_id, "SetProperty", {}, type_arguments={"T": term}),
                 {"Target": target(device_input, key), "Value": literal(value)})
+
+
+def adjust_property(node_id: str, device_input: str, key: str, delta: str, **bounds: str) -> Step:
+    mappings = {"Target": target(device_input, key), "Delta": literal(delta)}
+    mappings.update({name: literal(value) for name, value in bounds.items()})
+    return Step(node(node_id, "AdjustProperty", {}), mappings)
+
+
+def adjust_hue(node_id: str, device_input: str, delta: str) -> Step:
+    n = node(node_id, "AdjustHue", {})
+    n["errorPolicy"] = {"policy": "Skip"}
+    return Step(n, {"Light": literal(value_of(device_input)), "Delta": literal(delta)})
 
 
 def get_property(node_id: str, term: str, device_input: str, key: str) -> Step:
@@ -253,6 +266,25 @@ def remote_dimmer(suffix: str, brightness: Callable[[str], str]) -> dict:
     )
 
 
+EVENT = 'jsonPath(${trigger.eventType}, "$", "String?")'
+
+
+def event_is(event_type: str) -> str:
+    return f'({EVENT} ?? "") == "{event_type}"'
+
+
+def turn(node_id: str, dial_input: str, step_input: str, adjust: Callable[[str], Step]) -> Step:
+    condition = (f'{event_is("dial.rotated")} && {previous("light_now")} && '
+                 f'{previous("channel", "Result")} == {value_of(dial_input)}')
+    delta = expr(f'({parameter("Steps")} ?? 0) * {value_of(step_input)}')
+    return if_else(node_id, condition, canvas(adjust(delta)), carried={"Steps": ("steps", "Result")})
+
+
+def wheel_position(name: str, label: str, default: int) -> dict:
+    return inp(name, label, number(1, 100, 1), default=default,
+               description="The number Reeve shows when the wheel is turned in this position; the first is 1.")
+
+
 CLIMATE_OFF = '"system_off"'
 
 BLUEPRINTS = [
@@ -414,6 +446,58 @@ BLUEPRINTS = [
                     remote_dimmer("up", lambda level: f'min(100, {level} + {value_of("step")})')),
             if_else("is_dimmer", f'{pressed("dimmerButton")} && {previous("light_now")}',
                     remote_dimmer("down", lambda level: f'max({value_of("minBrightness")}, {level} - {value_of("step")})')),
+        ),
+    },
+    {
+        "id": "dial-light-control",
+        "name": "Dial light control",
+        "version": "1.0.0",
+        "description": "Control a light with a remote that has a wheel with three positions. Turning changes the "
+                       "brightness, the white temperature or the colour, by position, and does nothing while the light "
+                       "is off. Two clicks in any position switch the light on or off, three clicks set it to the "
+                       "default white and brightness. The light needs a white temperature; on a light without colour "
+                       "the colour position does nothing. Needs Reeve 1.7.3. Trigger: DeviceEvent of the remote, with "
+                       "no event type and no button.",
+        "tags": ["lighting"],
+        "run_policy": QUEUED,
+        "min_platform": MIN_PLATFORM_WITH_ADJUST_BLOCKS,
+        "inputs": [
+            inp("light", "Light", device(capability="light.colorTemperature", device_type="Light"),
+                description="The light to control. It needs a white temperature."),
+            wheel_position("brightnessDial", "Wheel position for brightness", 2),
+            wheel_position("temperatureDial", "Wheel position for white temperature", 5),
+            wheel_position("colourDial", "Wheel position for colour", 8),
+            inp("brightnessStep", "Brightness per step", number(1, 25, 1, "%"), default=5,
+                description="Turning clockwise makes the light brighter."),
+            inp("temperatureStep", "White temperature per step", number(10, 1000, 10, "K"), default=100,
+                description="Turning clockwise makes the white colder."),
+            inp("hueStep", "Colour per step", number(1, 90, 1, "°"), default=10,
+                description="Degrees around the colour wheel."),
+            inp("minBrightness", "Lowest brightness", number(1, 100, 1, "%"), default=5,
+                description="Turning down never goes below this value."),
+            inp("defaultBrightness", "Default brightness", number(1, 100, 1, "%"), default=50,
+                description="Set by three clicks."),
+            inp("defaultWhite", "Default white temperature", number(1500, 10000, 1, "K"), default=2700,
+                description="Set by three clicks, and where turning the white temperature starts while the light "
+                            "shows a colour. Choose a value the light supports."),
+        ],
+        "definition": graph(
+            expression("channel", NUMBER, expr('(jsonPath(${trigger.buttonIndex}, "$", "Number?") ?? -1) + 1')),
+            expression("steps", NUMBER, expr('jsonPath(${trigger.steps}, "$", "Number?") ?? 0')),
+            get_property("light_now", BOOLEAN, "light", "light.isOn"),
+            turn("is_brightness", "brightnessDial", "brightnessStep", lambda delta: adjust_property(
+                "brightness", "light", "light.brightness", delta, Minimum=value_of("minBrightness"))),
+            turn("is_temperature", "temperatureDial", "temperatureStep", lambda delta: adjust_property(
+                "temperature", "light", "light.colorTemperature", delta, InitialValue=value_of("defaultWhite"))),
+            turn("is_colour", "colourDial", "hueStep", lambda delta: adjust_hue("hue", "light", delta)),
+            if_else("is_toggle", event_is("button.doubleClick"), canvas(
+                set_property("toggle", BOOLEAN, "light", "light.isOn", expr(f'!({parameter("IsOn")} ?? false)')),
+            ), carried={"IsOn": ("light_now", "Value")}),
+            if_else("is_default", event_is("button.tripleClick"), canvas(
+                set_property("default_on", BOOLEAN, "light", "light.isOn", True),
+                set_property("default_white", NUMBER, "light", "light.colorTemperature", value_of("defaultWhite")),
+                set_property("default_level", NUMBER, "light", "light.brightness", value_of("defaultBrightness")),
+            )),
         ),
     },
     {
@@ -740,6 +824,8 @@ def content_for(bp: dict) -> str:
 
 
 def min_platform(bp: dict) -> str:
+    if "min_platform" in bp:
+        return bp["min_platform"]
     return MIN_PLATFORM_WITH_DEFAULTS if any("default" in i for i in bp["inputs"]) else MIN_PLATFORM
 
 

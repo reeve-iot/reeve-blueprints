@@ -1,0 +1,154 @@
+{
+  "id": "dial-light-control",
+  "schemaVersion": "1.0",
+  "exportedAtUtc": "2026-06-01T00:00:00+00:00",
+  "name": "Dial light control",
+  "version": "1.0.0",
+  "description": "Control a light with a remote that has a wheel with three positions. Turning changes the brightness, the white temperature or the colour, by position, and does nothing while the light is off. Two clicks in any position switch the light on or off, three clicks set it to the default white and brightness. The light needs a white temperature; on a light without colour the colour position does nothing. Needs Reeve 1.7.3. Trigger: DeviceEvent of the remote, with no event type and no button.",
+  "tags": [
+    "lighting"
+  ],
+  "author": "Reeve",
+  "definitionJson": "{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"channel\",\"blockTypeId\":\"Expression\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{\"Expression\":\"expr:(jsonPath(${trigger.buttonIndex}, \\\"$\\\", \\\"Number?\\\") ?? -1) + 1\"},\"typeArguments\":{\"T\":\"Number\"}},{\"id\":\"steps\",\"blockTypeId\":\"Expression\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{\"Expression\":\"expr:jsonPath(${trigger.steps}, \\\"$\\\", \\\"Number?\\\") ?? 0\"},\"typeArguments\":{\"T\":\"Number\"}},{\"id\":\"light_now\",\"blockTypeId\":\"GetProperty\",\"position\":{\"x\":880,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}},{\"id\":\"is_brightness\",\"blockTypeId\":\"IfElse\",\"position\":{\"x\":1120,\"y\":160},\"configuration\":{\"Condition\":\"expr:(jsonPath(${trigger.eventType}, \\\"$\\\", \\\"String?\\\") ?? \\\"\\\") == \\\"dial.rotated\\\" && ${previous.light_now.Value} && ${previous.channel.Result} == {{input.brightnessDial}}\"},\"subCanvases\":{\"Then\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"brightness\",\"blockTypeId\":\"AdjustProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{}}],\"edges\":[{\"id\":\"start->brightness\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"brightness\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.brightness\"}},\"Delta\":{\"type\":\"literal\",\"literalValue\":\"expr:(${parameter.Steps} ?? 0) * {{input.brightnessStep}}\"},\"Minimum\":{\"type\":\"literal\",\"literalValue\":\"{{input.minBrightness}}\"}}}]},\"Else\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}}],\"edges\":[]}},\"passthrough\":[\"Steps\"]},{\"id\":\"is_temperature\",\"blockTypeId\":\"IfElse\",\"position\":{\"x\":1360,\"y\":160},\"configuration\":{\"Condition\":\"expr:(jsonPath(${trigger.eventType}, \\\"$\\\", \\\"String?\\\") ?? \\\"\\\") == \\\"dial.rotated\\\" && ${previous.light_now.Value} && ${previous.channel.Result} == {{input.temperatureDial}}\"},\"subCanvases\":{\"Then\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"temperature\",\"blockTypeId\":\"AdjustProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{}}],\"edges\":[{\"id\":\"start->temperature\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"temperature\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.colorTemperature\"}},\"Delta\":{\"type\":\"literal\",\"literalValue\":\"expr:(${parameter.Steps} ?? 0) * {{input.temperatureStep}}\"},\"InitialValue\":{\"type\":\"literal\",\"literalValue\":\"{{input.defaultWhite}}\"}}}]},\"Else\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}}],\"edges\":[]}},\"passthrough\":[\"Steps\"]},{\"id\":\"is_colour\",\"blockTypeId\":\"IfElse\",\"position\":{\"x\":1600,\"y\":160},\"configuration\":{\"Condition\":\"expr:(jsonPath(${trigger.eventType}, \\\"$\\\", \\\"String?\\\") ?? \\\"\\\") == \\\"dial.rotated\\\" && ${previous.light_now.Value} && ${previous.channel.Result} == {{input.colourDial}}\"},\"subCanvases\":{\"Then\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"hue\",\"blockTypeId\":\"AdjustHue\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"errorPolicy\":{\"policy\":\"Skip\"}}],\"edges\":[{\"id\":\"start->hue\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"hue\",\"mappings\":{\"Light\":{\"type\":\"literal\",\"literalValue\":\"{{input.light}}\"},\"Delta\":{\"type\":\"literal\",\"literalValue\":\"expr:(${parameter.Steps} ?? 0) * {{input.hueStep}}\"}}}]},\"Else\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}}],\"edges\":[]}},\"passthrough\":[\"Steps\"]},{\"id\":\"is_toggle\",\"blockTypeId\":\"IfElse\",\"position\":{\"x\":1840,\"y\":160},\"configuration\":{\"Condition\":\"expr:(jsonPath(${trigger.eventType}, \\\"$\\\", \\\"String?\\\") ?? \\\"\\\") == \\\"button.doubleClick\\\"\"},\"subCanvases\":{\"Then\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"toggle\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}}],\"edges\":[{\"id\":\"start->toggle\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"toggle\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.isOn\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":\"expr:!(${parameter.IsOn} ?? false)\"}}}]},\"Else\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}}],\"edges\":[]}},\"passthrough\":[\"IsOn\"]},{\"id\":\"is_default\",\"blockTypeId\":\"IfElse\",\"position\":{\"x\":2080,\"y\":160},\"configuration\":{\"Condition\":\"expr:(jsonPath(${trigger.eventType}, \\\"$\\\", \\\"String?\\\") ?? \\\"\\\") == \\\"button.tripleClick\\\"\"},\"subCanvases\":{\"Then\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}},{\"id\":\"default_on\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":400,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Boolean\"}},{\"id\":\"default_white\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":640,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Number\"}},{\"id\":\"default_level\",\"blockTypeId\":\"SetProperty\",\"position\":{\"x\":880,\"y\":160},\"configuration\":{},\"typeArguments\":{\"T\":\"Number\"}}],\"edges\":[{\"id\":\"start->default_on\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"default_on\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.isOn\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":true}}},{\"id\":\"default_on->default_white\",\"sourceNodeId\":\"default_on\",\"targetNodeId\":\"default_white\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.colorTemperature\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":\"{{input.defaultWhite}}\"}}},{\"id\":\"default_white->default_level\",\"sourceNodeId\":\"default_white\",\"targetNodeId\":\"default_level\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.brightness\"}},\"Value\":{\"type\":\"literal\",\"literalValue\":\"{{input.defaultBrightness}}\"}}}]},\"Else\":{\"nodes\":[{\"id\":\"start\",\"blockTypeId\":\"WorkflowInput\",\"position\":{\"x\":160,\"y\":160},\"configuration\":{}}],\"edges\":[]}}}],\"edges\":[{\"id\":\"start->channel\",\"sourceNodeId\":\"start\",\"targetNodeId\":\"channel\",\"mappings\":{}},{\"id\":\"channel->steps\",\"sourceNodeId\":\"channel\",\"targetNodeId\":\"steps\",\"mappings\":{}},{\"id\":\"steps->light_now\",\"sourceNodeId\":\"steps\",\"targetNodeId\":\"light_now\",\"mappings\":{\"Target\":{\"type\":\"literal\",\"literalValue\":{\"deviceId\":\"{{input.light}}\",\"key\":\"light.isOn\"}}}},{\"id\":\"light_now->is_brightness\",\"sourceNodeId\":\"light_now\",\"targetNodeId\":\"is_brightness\",\"mappings\":{}},{\"id\":\"steps->is_brightness\",\"sourceNodeId\":\"steps\",\"targetNodeId\":\"is_brightness\",\"mappings\":{\"Steps\":{\"type\":\"direct\",\"sourceOutputName\":\"Result\"}}},{\"id\":\"is_brightness->is_temperature\",\"sourceNodeId\":\"is_brightness\",\"targetNodeId\":\"is_temperature\",\"mappings\":{}},{\"id\":\"steps->is_temperature\",\"sourceNodeId\":\"steps\",\"targetNodeId\":\"is_temperature\",\"mappings\":{\"Steps\":{\"type\":\"direct\",\"sourceOutputName\":\"Result\"}}},{\"id\":\"is_temperature->is_colour\",\"sourceNodeId\":\"is_temperature\",\"targetNodeId\":\"is_colour\",\"mappings\":{}},{\"id\":\"steps->is_colour\",\"sourceNodeId\":\"steps\",\"targetNodeId\":\"is_colour\",\"mappings\":{\"Steps\":{\"type\":\"direct\",\"sourceOutputName\":\"Result\"}}},{\"id\":\"is_colour->is_toggle\",\"sourceNodeId\":\"is_colour\",\"targetNodeId\":\"is_toggle\",\"mappings\":{}},{\"id\":\"light_now->is_toggle\",\"sourceNodeId\":\"light_now\",\"targetNodeId\":\"is_toggle\",\"mappings\":{\"IsOn\":{\"type\":\"direct\",\"sourceOutputName\":\"Value\"}}},{\"id\":\"is_toggle->is_default\",\"sourceNodeId\":\"is_toggle\",\"targetNodeId\":\"is_default\",\"mappings\":{}}]}",
+  "inputParametersJson": null,
+  "outputParametersJson": null,
+  "mode": "Queued",
+  "maxConcurrentRuns": 1,
+  "maxQueuedRuns": 20,
+  "inputs": [
+    {
+      "name": "light",
+      "label": "Light",
+      "required": true,
+      "selector": {
+        "type": "device",
+        "capability": "light.colorTemperature",
+        "deviceType": "Light"
+      },
+      "description": "The light to control. It needs a white temperature."
+    },
+    {
+      "name": "brightnessDial",
+      "label": "Wheel position for brightness",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 1,
+        "max": 100,
+        "step": 1
+      },
+      "default": 2,
+      "description": "The number Reeve shows when the wheel is turned in this position; the first is 1."
+    },
+    {
+      "name": "temperatureDial",
+      "label": "Wheel position for white temperature",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 1,
+        "max": 100,
+        "step": 1
+      },
+      "default": 5,
+      "description": "The number Reeve shows when the wheel is turned in this position; the first is 1."
+    },
+    {
+      "name": "colourDial",
+      "label": "Wheel position for colour",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 1,
+        "max": 100,
+        "step": 1
+      },
+      "default": 8,
+      "description": "The number Reeve shows when the wheel is turned in this position; the first is 1."
+    },
+    {
+      "name": "brightnessStep",
+      "label": "Brightness per step",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 1,
+        "max": 25,
+        "step": 1,
+        "unit": "%"
+      },
+      "default": 5,
+      "description": "Turning clockwise makes the light brighter."
+    },
+    {
+      "name": "temperatureStep",
+      "label": "White temperature per step",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 10,
+        "max": 1000,
+        "step": 10,
+        "unit": "K"
+      },
+      "default": 100,
+      "description": "Turning clockwise makes the white colder."
+    },
+    {
+      "name": "hueStep",
+      "label": "Colour per step",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 1,
+        "max": 90,
+        "step": 1,
+        "unit": "°"
+      },
+      "default": 10,
+      "description": "Degrees around the colour wheel."
+    },
+    {
+      "name": "minBrightness",
+      "label": "Lowest brightness",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "unit": "%"
+      },
+      "default": 5,
+      "description": "Turning down never goes below this value."
+    },
+    {
+      "name": "defaultBrightness",
+      "label": "Default brightness",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "unit": "%"
+      },
+      "default": 50,
+      "description": "Set by three clicks."
+    },
+    {
+      "name": "defaultWhite",
+      "label": "Default white temperature",
+      "required": true,
+      "selector": {
+        "type": "number",
+        "min": 1500,
+        "max": 10000,
+        "step": 1,
+        "unit": "K"
+      },
+      "default": 2700,
+      "description": "Set by three clicks, and where turning the white temperature starts while the light shows a colour. Choose a value the light supports."
+    }
+  ]
+}
