@@ -59,10 +59,6 @@ details without enforcing it. A blueprint without defaults has to work on Reeve 
 that an older Reeve does not know makes that Reeve reject the whole catalogue at its next sync, and an unknown block
 makes the install fail. CI checks the files against the Reeve 1.0.0 schema for that reason.
 
-A blueprint that uses a newer block or trigger field sets `minPlatformVersion` to the version that brought it, and the
-validator checks this. Older installations show the blueprint, and its install fails there. Merge it only after that
-Reeve release.
-
 ## Pull requests
 
 Open a pull request against `main`. CI must pass before it is merged.

@@ -7,8 +7,7 @@ import pathlib
 import re
 import sys
 
-from capability_kinds import (ALWAYS_REPORTED, BOOLEAN, ENUM_TOKENS, IMPLIED_BY_FILTER, KEY_TERMS, NUMBER,
-                              PROPERTY_ARGUMENTS, STRING)
+from capability_kinds import ALWAYS_REPORTED, BOOLEAN, ENUM_TOKENS, KEY_TERMS, NUMBER, PROPERTY_ARGUMENTS, STRING
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST_PATH = ROOT / "reeve-blueprints.json"
@@ -16,14 +15,10 @@ MAX_BYTES = 2 * 1024 * 1024
 NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 SELECTOR_TYPES = {"device", "capability", "room", "number", "time_range", "boolean"}
 WORKFLOW_INPUT_BLOCK = "WorkflowInput"
-PROPERTY_BLOCKS = ("SetProperty", "GetProperty", "WaitForProperty", "AdjustProperty")
-ADJUST_PROPERTY_PORTS = ("Target", "Delta", "Minimum", "Maximum", "InitialValue")
-ADJUST_HUE_PORTS = ("Light", "Delta", "Saturation")
-BLOCKS_SINCE = {"AdjustProperty": (1, 7, 3), "AdjustHue": (1, 7, 3)}
-TRIGGER_FIELDS_SINCE = {"steps": (1, 7, 3)}
+PROPERTY_BLOCKS = ("SetProperty", "GetProperty", "WaitForProperty")
 SUB_CANVASES = {"IfElse": {"Then", "Else"}, "ForLoop": {"Body"}, "WhileLoop": {"Body"}}
 AUTHORED_BLOCKS = (WORKFLOW_INPUT_BLOCK, "WorkflowOutput", "Expression", "JsonToText", "WaitForDuration",
-                   "SendNotification", "SendCameraNotification", "AdjustHue") + PROPERTY_BLOCKS + tuple(SUB_CANVASES)
+                   "SendNotification", "SendCameraNotification") + PROPERTY_BLOCKS + tuple(SUB_CANVASES)
 FIRST_VERSION_WITH_DEFAULTS = (1, 0, 1)
 RUN_MODES = ("Single", "Restart", "Queued", "Parallel")
 
@@ -156,56 +151,20 @@ def lone_input(value: object) -> str | None:
     return match.group(1) if match else None
 
 
-def incoming_mappings(node_id: str, edges: list) -> dict:
-    mappings = {}
-    for e in edges:
-        if e.get("targetNodeId") == node_id:
-            mappings.update(e["mappings"])
-    return mappings
-
-
-def validate_adjust_ports(bp_id: str, node: dict, mappings: dict, ports: tuple, inputs: list) -> None:
-    by_name = {i.get("name"): i for i in inputs}
-    block, node_id = node["blockTypeId"], node["id"]
-    if node.get("configuration") or node.get("typeArguments"):
-        fail(f"{bp_id}: {block} node '{node_id}' takes its values from edge mappings and binds no type argument")
-    unknown = sorted(set(mappings) - set(ports))
-    if unknown:
-        fail(f"{bp_id}: {block} node '{node_id}' has no input {', '.join(unknown)}")
-    if "Delta" not in mappings:
-        fail(f"{bp_id}: {block} node '{node_id}' needs a Delta mapping")
-    for port, mapping in mappings.items():
-        if port in ("Target", "Light"):
-            continue
-        value = mapping.get("literalValue")
-        input_type = (by_name.get(lone_input(value)) or {}).get("selector", {}).get("type")
-        if mapping.get("type") != "literal" or not (is_number(value) or is_expression(value) or input_type == "number"):
-            fail(f"{bp_id}: {block} node '{node_id}' {port} must be a literal number, an expression or a 'number' input")
-
-
-def validate_hue_node(bp_id: str, node: dict, edges: list, inputs: list) -> None:
-    mappings = incoming_mappings(node["id"], edges)
-    validate_adjust_ports(bp_id, node, mappings, ADJUST_HUE_PORTS, inputs)
-    light = mappings.get("Light") or {}
-    by_name = {i.get("name"): i for i in inputs}
-    selector = (by_name.get(lone_input(light.get("literalValue"))) or {}).get("selector") or {}
-    if light.get("type") != "literal" or selector.get("type") != "device" or selector.get("deviceType") != "Light":
-        fail(f"{bp_id}: AdjustHue node '{node['id']}' Light must be one '{{{{input.x}}}}' placeholder of a 'device' "
-             f"input with deviceType Light")
-
-
 def validate_property_node(bp_id: str, node: dict, edges: list, inputs: list) -> None:
     node_id = node.get("id", "<?>")
-    mappings = incoming_mappings(node_id, edges)
-    if node["blockTypeId"] == "AdjustProperty":
-        validate_adjust_ports(bp_id, node, mappings, ADJUST_PROPERTY_PORTS, inputs)
-        term = NUMBER
-    else:
-        term = (node.get("typeArguments") or {}).get("T")
+    term = (node.get("typeArguments") or {}).get("T")
     if term not in PROPERTY_ARGUMENTS:
         fail(f"{bp_id}: {node['blockTypeId']} node '{node_id}' must bind typeArguments.T to one of "
              f"{', '.join(PROPERTY_ARGUMENTS)}, not {term!r}")
 
+    into = [e for e in edges if e.get("targetNodeId") == node_id]
+    mappings = {}
+    for e in into:
+        m = e.get("mappings")
+        if not isinstance(m, dict):
+            fail(f"{bp_id}: edge '{e.get('id')}' mappings must be an object keyed by input port")
+        mappings.update(m)
     target = (mappings.get("Target") or {})
     literal = target.get("literalValue")
     if target.get("type") != "literal" or not isinstance(literal, dict) or set(literal) != {"deviceId", "key"}:
@@ -242,7 +201,7 @@ def validate_property_node(bp_id: str, node: dict, edges: list, inputs: list) ->
              f"(add it there with the type the key holds in Reeve)")
     elif KEY_TERMS[key] != term:
         fail(f"{bp_id}: node '{node_id}' Target.key '{key}' holds {KEY_TERMS[key]}, but typeArguments.T is {term}")
-    elif device_capability != key and key not in IMPLIED_BY_FILTER.get(device_capability, ()) and key not in ALWAYS_REPORTED.get(by_name[device_ref]["selector"].get("deviceType"), ()):
+    elif device_capability != key and key not in ALWAYS_REPORTED.get(by_name[device_ref]["selector"].get("deviceType"), ()):
         fail(f"{bp_id}: node '{node_id}' Target.key '{key}' differs from device input '{device_ref}' capability "
              f"filter {device_capability!r}; the picker would offer devices that lack the key")
 
@@ -340,10 +299,6 @@ def validate_canvas(bp_id: str, canvas: dict, inputs: list) -> None:
             validate_output_node(bp_id, n, edges)
         if block in PROPERTY_BLOCKS:
             validate_property_node(bp_id, n, edges, inputs)
-        if block == "AdjustHue":
-            validate_hue_node(bp_id, n, edges, inputs)
-        if "errorPolicy" in n and (block != "AdjustHue" or n["errorPolicy"] != {"policy": "Skip"}):
-            fail(f"{bp_id}: node '{node_id}' sets an errorPolicy; only AdjustHue may, as Skip, for a light without colour")
         if block in ("WaitForDuration", "WaitForProperty"):
             validate_wait(bp_id, n)
         sub_canvases = n.get("subCanvases") or {}
@@ -354,27 +309,13 @@ def validate_canvas(bp_id: str, canvas: dict, inputs: list) -> None:
             validate_canvas(bp_id, sub_canvas, inputs)
 
 
-def nodes_in(canvas: dict):
-    for n in canvas["nodes"]:
-        yield n
-        for sub_canvas in (n.get("subCanvases") or {}).values():
-            yield from nodes_in(sub_canvas)
-
-
-def validate_platform(bp_id: str, entry: dict, content: dict, graph: dict) -> None:
+def validate_platform(bp_id: str, entry: dict, content: dict) -> None:
     declared = entry.get("minPlatformVersion")
     if not isinstance(declared, str) or not re.match(r"^\d+\.\d+\.\d+$", declared):
         fail(f"{bp_id}: minPlatformVersion {declared!r} must be a version such as 1.0.1")
     version = tuple(int(part) for part in declared.split("."))
     if version < FIRST_VERSION_WITH_DEFAULTS and any("default" in i for i in content.get("inputs") or []):
         fail(f"{bp_id}: an input sets a default, which Reeve fills in from 1.0.1 on, but minPlatformVersion is {declared}")
-    needed = {f"the block {n['blockTypeId']}": BLOCKS_SINCE[n["blockTypeId"]]
-              for n in nodes_in(graph) if n.get("blockTypeId") in BLOCKS_SINCE}
-    needed.update({f"the trigger field {field}": since for field, since in TRIGGER_FIELDS_SINCE.items()
-                   if any(f"${{trigger.{field}}}" in text for text in strings_in(graph))})
-    for what, since in needed.items():
-        if version < since:
-            fail(f"{bp_id}: uses {what}, which needs minPlatformVersion {'.'.join(map(str, since))}, not {declared}")
 
 
 def validate_description(bp_id: str, content: dict) -> None:
@@ -434,7 +375,7 @@ def main() -> None:
         validate_inputs(bp_id, content)
         validate_canvas(bp_id, graph, inputs)
         validate_placeholders(bp_id, graph, inputs)
-        validate_platform(bp_id, e, content, graph)
+        validate_platform(bp_id, e, content)
         validate_description(bp_id, content)
         validate_run_mode(bp_id, content)
 
