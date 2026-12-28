@@ -62,7 +62,7 @@ an automation on the new workflow with the trigger from the last column.
 - Notifications go to the user who installed the blueprint.
 - No blueprint contains a script, so none needs a scripting permission. All of them use Reeve's canonical device types
   and capability keys and work with devices of every integration.
-- `dial-light-control` needs Reeve 1.8.0 or later, and its install fails on older versions. The other blueprints whose
+- `dial-light-control` needs Reeve 1.7.3 or later, and its install fails on older versions. The other blueprints whose
   inputs have default values need Reeve 1.0.1 or later, the rest 1.0.0. Reeve shows the version in the blueprint's
   details and does not enforce it. Reeve 1.0.0 does not fill in the defaults, and the workflow then does not compile.
 

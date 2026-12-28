@@ -19,8 +19,8 @@ WORKFLOW_INPUT_BLOCK = "WorkflowInput"
 PROPERTY_BLOCKS = ("SetProperty", "GetProperty", "WaitForProperty", "AdjustProperty")
 ADJUST_PROPERTY_PORTS = ("Target", "Delta", "Minimum", "Maximum", "InitialValue")
 ADJUST_HUE_PORTS = ("Light", "Delta", "Saturation")
-BLOCKS_SINCE = {"AdjustProperty": (1, 8, 0), "AdjustHue": (1, 8, 0)}
-TRIGGER_FIELDS_SINCE = {"steps": (1, 8, 0)}
+BLOCKS_SINCE = {"AdjustProperty": (1, 7, 3), "AdjustHue": (1, 7, 3)}
+TRIGGER_FIELDS_SINCE = {"steps": (1, 7, 3)}
 SUB_CANVASES = {"IfElse": {"Then", "Else"}, "ForLoop": {"Body"}, "WhileLoop": {"Body"}}
 AUTHORED_BLOCKS = (WORKFLOW_INPUT_BLOCK, "WorkflowOutput", "Expression", "JsonToText", "WaitForDuration",
                    "SendNotification", "SendCameraNotification", "AdjustHue") + PROPERTY_BLOCKS + tuple(SUB_CANVASES)

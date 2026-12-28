@@ -78,7 +78,7 @@ by the input port name. The generator's `canvas()` chains its steps in order.
 
 The blocks used are `WorkflowInput`, `WorkflowOutput`, `SetProperty`, `GetProperty`, `WaitForProperty`,
 `WaitForDuration`, `IfElse`, `ForLoop`, `WhileLoop`, `Expression`, `JsonToText`, `SendNotification` and
-`SendCameraNotification`, and from Reeve 1.8.0 `AdjustProperty` and `AdjustHue`. There are no `CSharpScript` nodes, so
+`SendCameraNotification`, and from Reeve 1.7.3 `AdjustProperty` and `AdjustHue`. There are no `CSharpScript` nodes, so
 installing a blueprint never needs a scripting permission.
 
 - **Expressions.** A string that starts with `expr:` is an
@@ -101,7 +101,7 @@ installing a blueprint never needs a scripting permission.
 
 A blueprint that uses a block or a trigger field that Reeve 1.0.0 does not have sets `min_platform` in its generator
 entry to the version that brought it. `tools/validate.py` knows these: `AdjustProperty`, `AdjustHue` and
-`${trigger.steps}` came with Reeve 1.8.0. Older installations show the blueprint, and its install fails there. Merge it
+`${trigger.steps}` came with Reeve 1.7.3. Older installations show the blueprint, and its install fails there. Merge it
 only after that release.
 
 ### The trigger
@@ -134,7 +134,7 @@ never runs, so a blueprint cannot treat such a property as optional.
 
 ### Adjusting a property
 
-These blocks need Reeve 1.8.0 and take their values from edge mappings.
+These blocks need Reeve 1.7.3 and take their values from edge mappings.
 
 - `AdjustProperty` adds `Delta` to a number property. It has a literal `Target` as above, no `typeArguments`, and the
   optional `Minimum`, `Maximum` and `InitialValue`.

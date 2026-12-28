@@ -16,7 +16,7 @@ EXPORTED_AT = "2026-06-01T00:00:00+00:00"
 AUTHOR = "Reeve"
 MIN_PLATFORM = "1.0.0"
 MIN_PLATFORM_WITH_DEFAULTS = "1.0.1"
-MIN_PLATFORM_WITH_ADJUST_BLOCKS = "1.8.0"
+MIN_PLATFORM_WITH_ADJUST_BLOCKS = "1.7.3"
 
 START_NODE_ID = "start"
 
@@ -456,7 +456,7 @@ BLUEPRINTS = [
                        "brightness, the white temperature or the colour, by position, and does nothing while the light "
                        "is off. Two clicks in any position switch the light on or off, three clicks set it to the "
                        "default white and brightness. The light needs a white temperature; on a light without colour "
-                       "the colour position does nothing. Needs Reeve 1.8.0. Trigger: DeviceEvent of the remote, with "
+                       "the colour position does nothing. Needs Reeve 1.7.3. Trigger: DeviceEvent of the remote, with "
                        "no event type and no button.",
         "tags": ["lighting"],
         "run_policy": QUEUED,

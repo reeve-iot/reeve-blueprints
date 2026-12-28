@@ -8,7 +8,7 @@ All notable changes to the blueprint catalogue are documented here. The format f
 
 Added, at version 1.0.0:
 
-- Lighting: `dial-light-control`. It needs Reeve 1.8.0.
+- Lighting: `dial-light-control`. It needs Reeve 1.7.3.
 
 ## 1.1.0 - 2026-12-27
 
